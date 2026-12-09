@@ -15,20 +15,38 @@ than a redraw.
 Three more dogs are bundled alongside him — **Zara**, **Bean** and **Yeti** —
 drawn from scratch in the same style. All of them are selectable in Preferences.
 
-## Status
+## Install
 
-This is a personal project and is not under source control. There is no
-release, no download, and no repository behind it — you build it and run it
-locally.
+You need a Mac on macOS 26 (Tahoe) or later, and Xcode from the App Store (open it once after installing so it can finish setting up).
 
-## Requirements
+The repository is private, so the owner has to invite your GitHub account first. Accept the invite from the email GitHub sends, then:
 
-- macOS 26 (Tahoe) or later
-- Xcode with the Swift 6.0 toolchain
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen), only if you change
-  `project.yml` — `brew install xcodegen`
+```sh
+git clone https://github.com/alexjohnson123/companion.git
+cd companion
+Scripts/install.sh
+```
 
-## Building and running
+That builds the app from your clone, puts it in Applications, connects it to Claude Code (and Codex, if you have it), and starts it. The dog appears in your menu bar. **Restart any Claude Code sessions you have open** so they start reporting to it.
+
+To update later, pull and run the installer again. It rebuilds and replaces the installed app:
+
+```sh
+git pull
+Scripts/install.sh
+```
+
+If `git clone` asks for a password, sign in with the GitHub CLI first (`brew install gh`, then `gh auth login`), or clone over SSH with `git@github.com:alexjohnson123/companion.git`.
+
+If the build fails, the installer shows the end of the log and saves the full log in `build/install/`. On a fresh Xcode the usual fix is `sudo xcodebuild -license accept` or `sudo xcodebuild -runFirstLaunch`.
+
+### Without Xcode
+
+When the owner has published a release, `Scripts/install.sh --download` installs the prebuilt app instead of building it. It needs the GitHub CLI signed in to an account that can see the repository. The maintainer publishes one with `Scripts/release.sh --publish`.
+
+## Building for development
+
+If you change `project.yml`, or add or remove files, regenerate the project with [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`, then `xcodegen generate`).
 
 ```sh
 xcodebuild build -project Companion.xcodeproj -scheme Companion
