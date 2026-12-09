@@ -16,6 +16,45 @@ struct RoamingWalk: Equatable, Sendable {
     /// enough that the path curves instead of twitching.
     static let maxDrift: CGFloat = 0.09
 
+    /// How long the opening burst of a run of zoomies lasts, in ticks, and how
+    /// fast it goes as a multiple of the stroll.
+    static let zoomiesLaunchTicks = 16
+    static let zoomiesLaunchPace: CGFloat = 3.2
+
+    /// After the launch, zoomies cycle through dashes and catch-your-breath
+    /// lopes, as (ticks, pace) pairs. Every pace is above 1, so a dog with
+    /// the zoomies is never as slow as one wandering, and the dashes differ
+    /// in length and speed so the run doesn't read as a metronome.
+    static let zoomiesCycle: [(ticks: Int, pace: CGFloat)] = [
+        (12, 3.0), (8, 1.6), (8, 3.4), (12, 1.4),
+    ]
+
+    /// Pace through a run of zoomies, `tick` ticks after it began.
+    static func zoomiesPace(atTick tick: Int) -> CGFloat {
+        if tick < zoomiesLaunchTicks { return zoomiesLaunchPace }
+        var t = (tick - zoomiesLaunchTicks) % zoomiesCycleLength
+        for phase in zoomiesCycle {
+            if t < phase.ticks { return phase.pace }
+            t -= phase.ticks
+        }
+        return zoomiesLaunchPace
+    }
+
+    /// True on the tick a dash begins, which is when a dog with the zoomies
+    /// cuts sharply off its line instead of curving.
+    static func zoomiesCutsAt(tick: Int) -> Bool {
+        guard tick >= zoomiesLaunchTicks else { return false }
+        let t = (tick - zoomiesLaunchTicks) % zoomiesCycleLength
+        var start = 0
+        for phase in zoomiesCycle {
+            if t == start { return phase.pace > 2 }
+            start += phase.ticks
+        }
+        return false
+    }
+
+    static var zoomiesCycleLength: Int { zoomiesCycle.reduce(0) { $0 + $1.ticks } }
+
     /// Height above the ground on each tick of the step cycle. Travel with no
     /// bounce in it reads as gliding rather than walking.
     static let hopOffsets: [CGFloat] = [0, 3, 5, 3]
@@ -75,17 +114,18 @@ struct RoamingWalk: Equatable, Sendable {
     }
 
     /// Advances one tick inside `bounds`, drifting the heading by `drift` and
-    /// bouncing off the edges.
+    /// bouncing off the edges. `pace` multiplies the stroll: 1 for a wander,
+    /// more for zoomies.
     ///
     /// `bounds` is the region the Pet's *origin* may occupy — the screen inset
     /// by the Pet's own size — so the Pet never walks off an edge.
-    mutating func step(in bounds: CGRect, drift: CGFloat) {
+    mutating func step(in bounds: CGRect, drift: CGFloat, pace: CGFloat = 1) {
         guard bounds.width >= 0, bounds.height >= 0 else { return }
         angle += drift
 
         var next = CGPoint(
-            x: position.x + cos(angle) * Self.speed,
-            y: position.y + sin(angle) * Self.speed
+            x: position.x + cos(angle) * Self.speed * pace,
+            y: position.y + sin(angle) * Self.speed * pace
         )
 
         // A vertical edge mirrors the heading across the vertical axis; a

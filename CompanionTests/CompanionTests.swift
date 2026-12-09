@@ -9,9 +9,9 @@ struct CompanionTests {
         // Rogue ships his own play and plead frames, so neither may fall back.
         #expect(Companion.rogue.artBehavior(for: .play) == .play)
         #expect(Companion.rogue.artBehavior(for: .plead) == .plead)
-        // Rogue has an explore of his own; the others walk until they get one.
-        #expect(Companion.rogue.artBehavior(for: .explore) == .explore)
-        #expect(Companion.zara.artBehavior(for: .explore) == .wander)
+        // Rogue has zoomies art of his own; the others run on their walk.
+        #expect(Companion.rogue.artBehavior(for: .zoomies) == .zoomies)
+        #expect(Companion.zara.artBehavior(for: .zoomies) == .wander)
     }
 
     @Test func everyBehaviorResolvesToArtThatExists() {
@@ -41,8 +41,8 @@ struct CompanionTests {
     }
 
     @Test func zaraShipsItsOwnBundledFrames() throws {
-        // Explore is Rogue's alone so far; the others borrow their walk.
-        for behavior in Behavior.allCases where behavior != .explore {
+        // Zoomies art is Rogue's alone so far; the others borrow their walk.
+        for behavior in Behavior.allCases where behavior != .zoomies {
             let own = Companion.zara.frameCount(for: behavior)
             #expect(own == Companion.rogue.frameCount(for: behavior), "\(behavior) should mirror the sheet Rogue uses")
             for index in 0..<own {
@@ -55,8 +55,8 @@ struct CompanionTests {
     }
 
     @Test func beanShipsItsOwnBundledFrames() throws {
-        // Explore is Rogue's alone so far; the others borrow their walk.
-        for behavior in Behavior.allCases where behavior != .explore {
+        // Zoomies art is Rogue's alone so far; the others borrow their walk.
+        for behavior in Behavior.allCases where behavior != .zoomies {
             let own = Companion.bean.frameCount(for: behavior)
             let expected = behavior == .sleep ? 4 : Companion.rogue.frameCount(for: behavior)   // Bean animates her sleep
             #expect(own == expected, "\(behavior) frame count")
@@ -70,8 +70,8 @@ struct CompanionTests {
     }
 
     @Test func yetiShipsItsOwnBundledFrames() throws {
-        // Explore is Rogue's alone so far; the others borrow their walk.
-        for behavior in Behavior.allCases where behavior != .explore {
+        // Zoomies art is Rogue's alone so far; the others borrow their walk.
+        for behavior in Behavior.allCases where behavior != .zoomies {
             let own = Companion.yeti.frameCount(for: behavior)
             let expected = behavior == .sleep ? 4 : Companion.rogue.frameCount(for: behavior)   // Yeti animates her sleep
             #expect(own == expected, "\(behavior) frame count")

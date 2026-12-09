@@ -19,12 +19,11 @@
 		1CFF929685082E2133EA6CB0 /* OverlayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 802026FDAA5BF02BF8078A97 /* OverlayPanel.swift */; };
 		1D7FB689D71FD056BF8AA8B3 /* DogPartyWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0FC02E566D46E788F9EBD6 /* DogPartyWindowController.swift */; };
 		21913E96B206344BA2709ACB /* AgentSessionMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0357A395C6DC10F733908DFF /* AgentSessionMonitorTests.swift */; };
+		220E98D4265DA354489E0A5F /* rogue-zoomies-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D5F5411861C99699E4B4877 /* rogue-zoomies-1.png */; };
 		2250D3B288A07E62FF5C623E /* yeti-sleep-2.png in Resources */ = {isa = PBXBuildFile; fileRef = B9D9ADE2B08C545949F585C7 /* yeti-sleep-2.png */; };
 		24AD3FC371CD334C45657B28 /* zara-wander-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 6B4265963F7F4E8F65C30B37 /* zara-wander-1.png */; };
 		253934631894E17A28532CAB /* rogue-plead-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 4026EA1882C21DBB74873AC4 /* rogue-plead-1.png */; };
 		27B43D4DBBB9DA6DEEA8DF81 /* RoamingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8F390CD50BCED86D2B5F284 /* RoamingController.swift */; };
-		27B74F674340A692F802FA78 /* rogue-explore-0.png in Resources */ = {isa = PBXBuildFile; fileRef = 6D31E769935AE742A6279619 /* rogue-explore-0.png */; };
-		28AD7A601FF668E8720FC7F9 /* rogue-explore-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 81364D14491C0C0226365D5B /* rogue-explore-2.png */; };
 		2EA06A9BA4068CD21F46BD85 /* bean-wander-2.png in Resources */ = {isa = PBXBuildFile; fileRef = D8EA6DE0B3CA857C9B4608F8 /* bean-wander-2.png */; };
 		303D26C2CD9CD94EEC0F36A1 /* PartyScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9215B43FEE589AF93B5D4A0D /* PartyScene.swift */; };
 		30C205DA3913709E441FC088 /* bean-sleep-3.png in Resources */ = {isa = PBXBuildFile; fileRef = 5491D46B7AB67D19DF031913 /* bean-sleep-3.png */; };
@@ -41,6 +40,7 @@
 		5BAD1207742C7D30254FB9DB /* bean-sleep-2.png in Resources */ = {isa = PBXBuildFile; fileRef = DC12FF42AB8183B26457F0BE /* bean-sleep-2.png */; };
 		6198091CF26993F35FCE8584 /* rogue-plead-0.png in Resources */ = {isa = PBXBuildFile; fileRef = B7F72003FD7EB08A9A0D0E61 /* rogue-plead-0.png */; };
 		625B61526EE9F7E265786375 /* MessageBubbleControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4068C7A486C72E3E5EEED2E2 /* MessageBubbleControllerTests.swift */; };
+		645A0551B8EED5D9A466B8F4 /* rogue-zoomies-0.png in Resources */ = {isa = PBXBuildFile; fileRef = 3EA8B7A66E7E31CBBAAF6A2A /* rogue-zoomies-0.png */; };
 		64F1BB24842F25802D3DCDF8 /* CompanionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE179183CDFB738407B42C6 /* CompanionTests.swift */; };
 		6548DC44B4592C3EB4059FB4 /* TranscriptActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD18D75ADFCFFA8AAD063DC9 /* TranscriptActivityTests.swift */; };
 		6911471335C4BDAAFFFDDEEE /* RoamingPetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27F1B9FA11545DCA92040EC5 /* RoamingPetView.swift */; };
@@ -54,12 +54,12 @@
 		7A81BD5057C7A6BFD30C1CE1 /* zara-play-1.png in Resources */ = {isa = PBXBuildFile; fileRef = F2A156E098F9AEC0091C7F8F /* zara-play-1.png */; };
 		80B7BE47FE57ABAB732A2573 /* BehaviorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86724E2DEA74A909598831D /* BehaviorEngine.swift */; };
 		892B28A2946B08F45D0D98AC /* PixelImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD8761A0C3B0739082B3778F /* PixelImage.swift */; };
+		8A8599FE3332E0ED0402DE79 /* rogue-zoomies-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 5AE5D0764B2F9F4ACB67905B /* rogue-zoomies-2.png */; };
 		8B380A75EDA3A20348F4A2FB /* yeti-sleep-3.png in Resources */ = {isa = PBXBuildFile; fileRef = E8B2C3CA1A0A2F4868B1D778 /* yeti-sleep-3.png */; };
 		8BD8CE252E39ADDF7E0E49E3 /* rogue-play-2.png in Resources */ = {isa = PBXBuildFile; fileRef = DD37AEE51193A97C465AE1AC /* rogue-play-2.png */; };
 		8D600935EE920D94735AFB67 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FDD9902D9D82585ABE7669 /* StatusItemController.swift */; };
 		8E08E770597959CE13BAF578 /* BubbleText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E67DCC8B757A0AC54BFB051A /* BubbleText.swift */; };
 		8F173ADA186C56D0C7B09F67 /* rogue-sit-1.png in Resources */ = {isa = PBXBuildFile; fileRef = E0B0C28DDD7D62B999EC9847 /* rogue-sit-1.png */; };
-		8FA85F33C5639B50B0F61BF2 /* rogue-explore-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 31E7F114F6DBA4379EF6E5AA /* rogue-explore-1.png */; };
 		94583093B34BBE95F09E0AA2 /* TranscriptActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ADE6A3C3B4F356899C9587A /* TranscriptActivity.swift */; };
 		976164446185CE4A297B19AB /* bean-plead-1.png in Resources */ = {isa = PBXBuildFile; fileRef = EAC16AD2B840DACADCD42178 /* bean-plead-1.png */; };
 		A00091A9A458EBD51211DB76 /* HookSetupCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E67CF5B6A017ECA2AF4E543C /* HookSetupCard.swift */; };
@@ -140,11 +140,11 @@
 		280187F29A4812E4E0A08DB4 /* SpriteLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpriteLibrary.swift; sourceTree = "<group>"; };
 		28ABE4C5FE0E387953323E96 /* bean-sleep-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bean-sleep-0.png"; sourceTree = "<group>"; };
 		2EAE3928E6CB5DF37F683D56 /* yeti-sit-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "yeti-sit-0.png"; sourceTree = "<group>"; };
-		31E7F114F6DBA4379EF6E5AA /* rogue-explore-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-explore-1.png"; sourceTree = "<group>"; };
 		326F354B1B47C265F11473EC /* PetRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetRenderer.swift; sourceTree = "<group>"; };
 		332C26E291BEA23445157F3F /* rogue-wander-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-wander-1.png"; sourceTree = "<group>"; };
 		369BA8CDCBC7064F519FBF37 /* bean-play-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bean-play-2.png"; sourceTree = "<group>"; };
 		3E342F2BAC6ABCFFE4270719 /* zara-play-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-play-0.png"; sourceTree = "<group>"; };
+		3EA8B7A66E7E31CBBAAF6A2A /* rogue-zoomies-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-zoomies-0.png"; sourceTree = "<group>"; };
 		4026EA1882C21DBB74873AC4 /* rogue-plead-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-plead-1.png"; sourceTree = "<group>"; };
 		4068C7A486C72E3E5EEED2E2 /* MessageBubbleControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageBubbleControllerTests.swift; sourceTree = "<group>"; };
 		44B55BAAD1BB4EC97338E55A /* zara-wander-3.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-wander-3.png"; sourceTree = "<group>"; };
@@ -155,6 +155,7 @@
 		50EF8B941FF411672644499D /* SectionCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionCard.swift; sourceTree = "<group>"; };
 		5491D46B7AB67D19DF031913 /* bean-sleep-3.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bean-sleep-3.png"; sourceTree = "<group>"; };
 		577B123FCD5CD96530371F27 /* bean-sleep-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bean-sleep-1.png"; sourceTree = "<group>"; };
+		5AE5D0764B2F9F4ACB67905B /* rogue-zoomies-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-zoomies-2.png"; sourceTree = "<group>"; };
 		5B5BD1E126A1C58F47920575 /* rogue-play-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-play-0.png"; sourceTree = "<group>"; };
 		5BB3BF9CCE1CA3B65F247958 /* zara-sleep-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-sleep-0.png"; sourceTree = "<group>"; };
 		5E7FE3AF95340C0041B7C4E1 /* yeti-wander-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "yeti-wander-1.png"; sourceTree = "<group>"; };
@@ -164,7 +165,6 @@
 		67A95BAC2ECC306876E06FB6 /* zara-wander-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-wander-0.png"; sourceTree = "<group>"; };
 		68931A7CA059FC88043B679C /* yeti-play-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "yeti-play-2.png"; sourceTree = "<group>"; };
 		6B4265963F7F4E8F65C30B37 /* zara-wander-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-wander-1.png"; sourceTree = "<group>"; };
-		6D31E769935AE742A6279619 /* rogue-explore-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-explore-0.png"; sourceTree = "<group>"; };
 		6D68E9A4514EE9F6D3B9B03E /* TranscriptTitleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptTitleTests.swift; sourceTree = "<group>"; };
 		708358DCA95CD1AF89BB4729 /* rogue-sleep-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-sleep-0.png"; sourceTree = "<group>"; };
 		75C6221BB6C4D03115F6BDFD /* zara-sit-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-sit-1.png"; sourceTree = "<group>"; };
@@ -176,7 +176,6 @@
 		7A879B0229ADA936152B80CD /* DogPartyModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogPartyModel.swift; sourceTree = "<group>"; };
 		7F1DEDF0774A3CA0D218639F /* RoamingWalkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoamingWalkTests.swift; sourceTree = "<group>"; };
 		802026FDAA5BF02BF8078A97 /* OverlayPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayPanel.swift; sourceTree = "<group>"; };
-		81364D14491C0C0226365D5B /* rogue-explore-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-explore-2.png"; sourceTree = "<group>"; };
 		841030B4322E5BBEBD439755 /* yeti-play-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "yeti-play-0.png"; sourceTree = "<group>"; };
 		8742B36C58B000EB87911DCB /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		89D74053A3163843A59DF6E9 /* BehaviorEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BehaviorEngineTests.swift; sourceTree = "<group>"; };
@@ -186,6 +185,7 @@
 		95FDD9902D9D82585ABE7669 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
 		9ADE6A3C3B4F356899C9587A /* TranscriptActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptActivity.swift; sourceTree = "<group>"; };
 		9D3C68882BC7E651EBD638F7 /* zara-sit-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-sit-0.png"; sourceTree = "<group>"; };
+		9D5F5411861C99699E4B4877 /* rogue-zoomies-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-zoomies-1.png"; sourceTree = "<group>"; };
 		A04FA2D54A3003FF0CCC983B /* rogue-wander-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-wander-2.png"; sourceTree = "<group>"; };
 		A99DEB4F93AF4C6E00E46F58 /* Companion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
 		B5D7BF82357F17EADC8B8F08 /* zara-play-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-play-2.png"; sourceTree = "<group>"; };
@@ -379,9 +379,6 @@
 				C36BBD16792ECC8A774DD3C5 /* bean-wander-1.png */,
 				D8EA6DE0B3CA857C9B4608F8 /* bean-wander-2.png */,
 				C9540FA83A0BC9CFDABEB68A /* bean-wander-3.png */,
-				6D31E769935AE742A6279619 /* rogue-explore-0.png */,
-				31E7F114F6DBA4379EF6E5AA /* rogue-explore-1.png */,
-				81364D14491C0C0226365D5B /* rogue-explore-2.png */,
 				5B5BD1E126A1C58F47920575 /* rogue-play-0.png */,
 				C59238B82E2795DCD1791F9C /* rogue-play-1.png */,
 				DD37AEE51193A97C465AE1AC /* rogue-play-2.png */,
@@ -394,6 +391,9 @@
 				332C26E291BEA23445157F3F /* rogue-wander-1.png */,
 				A04FA2D54A3003FF0CCC983B /* rogue-wander-2.png */,
 				DF0948AD09926D8203682761 /* rogue-wander-3.png */,
+				3EA8B7A66E7E31CBBAAF6A2A /* rogue-zoomies-0.png */,
+				9D5F5411861C99699E4B4877 /* rogue-zoomies-1.png */,
+				5AE5D0764B2F9F4ACB67905B /* rogue-zoomies-2.png */,
 				841030B4322E5BBEBD439755 /* yeti-play-0.png */,
 				D9484D085AA6B6D2DA7FCDAA /* yeti-play-1.png */,
 				68931A7CA059FC88043B679C /* yeti-play-2.png */,
@@ -543,9 +543,6 @@
 				EA4515B4C2C09C17F472D7E6 /* bean-wander-1.png in Resources */,
 				2EA06A9BA4068CD21F46BD85 /* bean-wander-2.png in Resources */,
 				B0CE81F0AF09A6CD3A2FCAAE /* bean-wander-3.png in Resources */,
-				27B74F674340A692F802FA78 /* rogue-explore-0.png in Resources */,
-				8FA85F33C5639B50B0F61BF2 /* rogue-explore-1.png in Resources */,
-				28AD7A601FF668E8720FC7F9 /* rogue-explore-2.png in Resources */,
 				FF9D6D951D4711BD2431FF37 /* rogue-play-0.png in Resources */,
 				4CEAC22B1F95768EA65F60B3 /* rogue-play-1.png in Resources */,
 				8BD8CE252E39ADDF7E0E49E3 /* rogue-play-2.png in Resources */,
@@ -558,6 +555,9 @@
 				58C73780C0E453D7B2FD0912 /* rogue-wander-1.png in Resources */,
 				0ECFC146982A55A232A185E4 /* rogue-wander-2.png in Resources */,
 				DDE1C2FFDEFACBDA7C76ED5F /* rogue-wander-3.png in Resources */,
+				645A0551B8EED5D9A466B8F4 /* rogue-zoomies-0.png in Resources */,
+				220E98D4265DA354489E0A5F /* rogue-zoomies-1.png in Resources */,
+				8A8599FE3332E0ED0402DE79 /* rogue-zoomies-2.png in Resources */,
 				438EB13CE745F55C81D10AA8 /* yeti-play-0.png in Resources */,
 				FE897EDF0EAF1364E17F48E5 /* yeti-play-1.png in Resources */,
 				CAFAC40F6EC5E4A11FF2C01F /* yeti-play-2.png in Resources */,

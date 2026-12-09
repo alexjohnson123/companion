@@ -36,9 +36,9 @@ enum Companion: String, CaseIterable, Codable, Sendable {
         // ship. The walk still reads — it passes through that pose twice
         // per cycle — and keeping four holds the artist's rhythm.
         case .wander: return 4
-        // Only Rogue has an explore of his own so far: his sheet's
-        // head-down running row. The others borrow their walk.
-        case .explore: return self == .rogue ? 3 : 0
+        // Only Rogue has zoomies art of his own so far: his sheet's
+        // head-down running row. The others borrow their walk, sped up.
+        case .zoomies: return self == .rogue ? 3 : 0
         case .sit: return 2
         case .play: return 3
         // Hop has no art of its own: it is the play, bounced by SpriteLibrary.
@@ -66,8 +66,8 @@ enum Companion: String, CaseIterable, Codable, Sendable {
     /// between the two.
     static func ticksPerFrame(for behavior: Behavior) -> Int {
         switch behavior {
-        case .wander: 1
-        case .play, .explore, .hop: 2
+        case .wander, .zoomies: 1
+        case .play, .hop: 2
         case .sit, .sleep, .plead: 3
         }
     }
@@ -80,7 +80,7 @@ enum Companion: String, CaseIterable, Codable, Sendable {
     func artBehavior(for behavior: Behavior) -> Behavior {
         guard ownFrameCount(for: behavior) == 0 else { return behavior }
         switch behavior {
-        case .play, .explore: return .wander
+        case .play, .zoomies: return .wander
         case .hop: return .play
         case .plead: return .sit
         default: return behavior

@@ -35,13 +35,13 @@ final class BehaviorEngine {
     nonisolated static let ticksBetweenPleas = 40...160
 
     /// A working Pet's time on the move comes in stretches, each a wander or,
-    /// with `exploreChance`, an explore. Equal-length odds make the chance the
-    /// share of time spent exploring. 5–15 seconds at the tick rate: long
+    /// with `zoomiesChance`, a run of zoomies. Equal-length odds make the chance the
+    /// share of time spent zooming. 5–15 seconds at the tick rate: long
     /// enough to read as a change of mind rather than a flicker.
     nonisolated static let ticksPerStretch = 40...120
-    /// The share of a working Pet's moving time spent exploring. A variable
+    /// The share of a working Pet's moving time spent on zoomies. A variable
     /// rather than a constant only so tests can make it certain either way.
-    var exploreChance = 0.15
+    var zoomiesChance = 0.15
 
     private var ticksUntilTurn = 80
     private var ticksUntilStretchEnds = Int.random(in: BehaviorEngine.ticksPerStretch)
@@ -108,11 +108,11 @@ final class BehaviorEngine {
                     _ = adopt(.plead)
                     onPlead?()
                 }
-            } else if behavior == .wander || behavior == .explore {
+            } else if behavior == .wander || behavior == .zoomies {
                 ticksUntilStretchEnds -= 1
                 if ticksUntilStretchEnds <= 0 {
                     ticksUntilStretchEnds = Int.random(in: Self.ticksPerStretch)
-                    _ = adopt(Double.random(in: 0..<1) < exploreChance ? .explore : .wander)
+                    _ = adopt(Double.random(in: 0..<1) < zoomiesChance ? .zoomies : .wander)
                 }
             }
         }
@@ -122,7 +122,7 @@ final class BehaviorEngine {
         }
 
         // Change walking direction occasionally, like a pet changing its mind.
-        if behavior == .wander || behavior == .explore {
+        if behavior == .wander || behavior == .zoomies {
             ticksUntilTurn -= 1
             if ticksUntilTurn <= 0 {
                 facingRight.toggle()
@@ -149,9 +149,9 @@ final class BehaviorEngine {
         // instant it next lies down, instead of dozing first.
         rearmPlea()
         let next = Self.behavior(for: status)
-        // An explore is a stretch of the wander, so a Status that still reads
+        // Zoomies are a stretch of the wander, so a Status that still reads
         // as working leaves it to finish rather than snapping back.
-        guard !(next == .wander && behavior == .explore) else { return }
+        guard !(next == .wander && behavior == .zoomies) else { return }
         if adopt(next) { onTick?() }
     }
 

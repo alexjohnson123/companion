@@ -21,6 +21,8 @@ final class RoamingController {
     /// Where we last put the panel, so a drag can be told from our own moves.
     private var lastPlacedOrigin: CGPoint?
     private var stepCounter = 0
+    /// Ticks since the current run of zoomies began; 0 when not zooming.
+    private var zoomiesTick = 0
     private var restoreTask: Task<Void, Never>?
 
     /// Puts `companion` on screen. With several Pets out at once, `slot` of
@@ -193,15 +195,25 @@ final class RoamingController {
         // A play stays put: the Pet bows on the spot and turns to and fro,
         // which the engine handles.
         var hop: CGFloat = 0
-        if engine.behavior == .wander || engine.behavior == .explore {
+        let zoomies = engine.behavior == .zoomies
+        zoomiesTick = zoomies ? zoomiesTick + 1 : 0
+        if engine.behavior == .wander || zoomies {
             guard let screen = panel.screen ?? NSScreen.main else { return }
             stepCounter += 1
+            // Zoomies weave harder than a stroll, and cut sharply off their
+            // line as each dash starts.
+            let wobble = RoamingWalk.maxDrift * (zoomies ? 2 : 1)
+            var drift = CGFloat.random(in: -wobble...wobble)
+            if zoomies, RoamingWalk.zoomiesCutsAt(tick: zoomiesTick - 1) {
+                drift += .random(in: 0.6...1.1) * (Bool.random() ? 1 : -1)
+            }
             walk.step(
                 in: Self.bounds(in: screen.visibleFrame, petSize: petSize),
-                drift: .random(in: -RoamingWalk.maxDrift...RoamingWalk.maxDrift)
+                drift: drift,
+                pace: zoomies ? RoamingWalk.zoomiesPace(atTick: zoomiesTick - 1) : 1
             )
             pose.facingRight = walk.facingRight
-            hop = walk.hop(atStep: stepCounter)
+            hop = walk.hop(atStep: stepCounter) * (zoomies ? 1.6 : 1)
         } else {
             // Standing still, it faces whichever way the engine says — which
             // is how a play turns to and fro on the spot.

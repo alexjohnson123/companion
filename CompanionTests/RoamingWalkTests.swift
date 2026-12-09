@@ -189,4 +189,37 @@ struct RoamingWalkTests {
         #expect(walk.position.x == 0)
         #expect(walk.position.y == 0)
     }
+
+    // MARK: - Zoomies
+
+    @Test func zoomiesAreAlwaysFasterThanAWander() {
+        for tick in 0..<400 {
+            #expect(RoamingWalk.zoomiesPace(atTick: tick) > 1)
+        }
+    }
+
+    @Test func zoomiesOpenWithASprint() {
+        let launch = (0..<RoamingWalk.zoomiesLaunchTicks).map(RoamingWalk.zoomiesPace(atTick:))
+        let after = (RoamingWalk.zoomiesLaunchTicks..<200).map(RoamingWalk.zoomiesPace(atTick:))
+        #expect(launch.allSatisfy { $0 >= 3 })
+        #expect(after.reduce(0, +) / CGFloat(after.count) < RoamingWalk.zoomiesLaunchPace)
+    }
+
+    @Test func afterTheSprintZoomiesMixDashesAndLopes() {
+        let after = (RoamingWalk.zoomiesLaunchTicks..<200).map(RoamingWalk.zoomiesPace(atTick:))
+        #expect(after.contains { $0 >= 3 })
+        #expect(after.contains { $0 < 2 })
+        // A dash starts with a sharp cut, more than once per cycle.
+        let cuts = (0..<(RoamingWalk.zoomiesLaunchTicks + RoamingWalk.zoomiesCycleLength))
+            .filter(RoamingWalk.zoomiesCutsAt(tick:))
+        #expect(cuts.count >= 2)
+    }
+
+    @Test func paceScalesTheStep() {
+        var slow = RoamingWalk(position: CGPoint(x: 100, y: 100), angle: 0)
+        var fast = slow
+        slow.step(in: bounds, drift: 0)
+        fast.step(in: bounds, drift: 0, pace: 3)
+        #expect(fast.position.x - 100 == 3 * (slow.position.x - 100))
+    }
 }

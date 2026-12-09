@@ -3,10 +3,11 @@ import Foundation
 /// An animation state of the active Pet.
 enum Behavior: String, CaseIterable, Sendable {
     case wander
-    /// Nosing about: a stretch of the wander, taken about 15% of the time a
-    /// working Pet is on the move. Chosen at random rather than derived, but
-    /// only ever in place of a wander, so it still reads "my agents are busy".
-    case explore
+    /// A burst of speed: a stretch of the wander, taken about 15% of the time
+    /// a working Pet is on the move, that opens with a sprint and then mixes
+    /// dashes with lopes. Chosen at random rather than derived, but only ever
+    /// in place of a wander, so it still reads "my agents are busy".
+    case zoomies
     case sit
     case sleep
     /// A brief celebration when a Bubble arrives. Unlike the others this is not
@@ -25,7 +26,7 @@ enum Behavior: String, CaseIterable, Sendable {
     var displayName: String {
         switch self {
         case .wander: "Wandering"
-        case .explore: "Exploring"
+        case .zoomies: "Zoomies"
         case .sit: "Waiting on you"
         case .sleep: "Asleep"
         case .play: "Playing"

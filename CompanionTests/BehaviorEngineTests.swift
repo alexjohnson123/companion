@@ -17,7 +17,7 @@ struct BehaviorEngineTests {
 
     @Test func ticksAdvanceFramesWithoutChangingBehavior() {
         let engine = BehaviorEngine()
-        engine.exploreChance = 0
+        engine.zoomiesChance = 0
         engine.reflect(.working(count: 1))
 
         for _ in 0..<50 { engine.tick() }
@@ -136,7 +136,7 @@ struct BehaviorEngineTests {
     @Test func aWorkingPetNeverStopsToPlead() {
         // Pleading is what an idle Pet does; a busy one has what it asked for.
         let engine = BehaviorEngine()
-        engine.exploreChance = 0
+        engine.zoomiesChance = 0
         engine.reflect(.working(count: 1))
         for _ in 0..<1000 { engine.tick() }
         #expect(engine.behavior == .wander)
@@ -227,45 +227,45 @@ struct BehaviorEngineTests {
         #expect(turns >= 2)
     }
 
-    // MARK: - Exploring
+    // MARK: - Zoomies
 
     /// Ticks a working Pet through one full stretch, so the next one is chosen.
     private func finishAStretch(_ engine: BehaviorEngine) {
         for _ in 0..<BehaviorEngine.ticksPerStretch.upperBound { engine.tick() }
     }
 
-    @Test func aWorkingPetTakesItsExploreInPlaceOfAWander() {
+    @Test func aWorkingPetTakesItsZoomiesInPlaceOfAWander() {
         let engine = BehaviorEngine()
-        engine.exploreChance = 1
+        engine.zoomiesChance = 1
         engine.reflect(.working(count: 1))
         #expect(engine.behavior == .wander, "a Pet starts work on a wander")
 
         finishAStretch(engine)
-        #expect(engine.behavior == .explore)
+        #expect(engine.behavior == .zoomies)
     }
 
-    @Test func aPetThatNeverRollsAnExploreKeepsWandering() {
+    @Test func aPetThatNeverRollsZoomiesKeepsWandering() {
         let engine = BehaviorEngine()
-        engine.exploreChance = 0
+        engine.zoomiesChance = 0
         engine.reflect(.working(count: 1))
         for _ in 0..<5 { finishAStretch(engine) }
         #expect(engine.behavior == .wander)
     }
 
-    @Test func aStatusStillReadingAsWorkingLeavesAnExploreAlone() {
+    @Test func aStatusStillReadingAsWorkingLeavesZoomiesAlone() {
         let engine = BehaviorEngine()
-        engine.exploreChance = 1
+        engine.zoomiesChance = 1
         engine.reflect(.working(count: 1))
         finishAStretch(engine)
-        #expect(engine.behavior == .explore)
+        #expect(engine.behavior == .zoomies)
 
         engine.reflect(.working(count: 3))
-        #expect(engine.behavior == .explore, "a session update snapped an explore back to a wander")
+        #expect(engine.behavior == .zoomies, "a session update snapped zoomies back to a wander")
     }
 
-    @Test func anExploringPetStopsWhenTheWorkDoes() {
+    @Test func aZoomingPetStopsWhenTheWorkDoes() {
         let engine = BehaviorEngine()
-        engine.exploreChance = 1
+        engine.zoomiesChance = 1
         engine.reflect(.working(count: 1))
         finishAStretch(engine)
 
@@ -273,19 +273,19 @@ struct BehaviorEngineTests {
         #expect(engine.behavior == .sit)
     }
 
-    @Test func onlyAMovingPetExplores() {
-        // Exploring stands in for a wander, so nothing else may turn into one.
+    @Test func onlyAMovingPetGetsTheZoomies() {
+        // Zoomies stand in for a wander, so nothing else may turn into one.
         let engine = BehaviorEngine()
-        engine.exploreChance = 1
+        engine.zoomiesChance = 1
         engine.reflect(.waiting(count: 1))
         for _ in 0..<5 { finishAStretch(engine) }
         #expect(engine.behavior == .sit)
     }
 
-    @Test func exploringIsAboutFifteenPercentInFiveToFifteenSecondStretches() {
+    @Test func zoomiesAreAboutFifteenPercentInFiveToFifteenSecondStretches() {
         // Product decisions, pinned in seconds rather than ticks.
         let tick = 0.125
-        #expect(BehaviorEngine().exploreChance == 0.15)
+        #expect(BehaviorEngine().zoomiesChance == 0.15)
         #expect(Double(BehaviorEngine.ticksPerStretch.lowerBound) * tick == 5)
         #expect(Double(BehaviorEngine.ticksPerStretch.upperBound) * tick == 15)
     }

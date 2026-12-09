@@ -157,7 +157,7 @@ EXPORT = {
     # The sheet's running row, head down: it reads as nosing about, not
     # playing. His play is the bow `playbow.py` bends out of the standing
     # frame, to match the other Companions'.
-    'explore': [(0, 8), (1, 8), (2, 8)],
+    'zoomies': [(0, 8), (1, 8), (2, 8)],
     'plead':  [(3, 6), (3, 4)],
 }
 

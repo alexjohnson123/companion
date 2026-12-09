@@ -44,10 +44,22 @@ struct DogPartyModelTests {
     @Test func aDogThatIsntWalkingStaysPut() throws {
         let model = DogPartyModel()
         let dog = try #require(Companion.allCases.first)
-        model.advance(dog)   // explore, still walking
+        model.advance(dog)   // zoomies, still moving
         model.advance(dog)   // play
         let before = try #require(model.guests.first?.offset)
         model.update(by: 1)
         #expect(model.guests.first?.offset == before)
+    }
+
+    @Test func aDogWithTheZoomiesOutrunsAWanderingOne() throws {
+        let model = DogPartyModel()
+        let dogs = Array(Companion.allCases.prefix(2))
+        try #require(dogs.count == 2)
+        model.advance(dogs[0])   // zoomies
+        // A tenth of a second: short enough that neither reaches a patch edge.
+        model.update(by: 0.1)
+        let zoomer = try #require(model.guests.first { $0.companion == dogs[0] })
+        let walker = try #require(model.guests.first { $0.companion == dogs[1] })
+        #expect(abs(zoomer.offset) > 2 * abs(walker.offset))
     }
 }
