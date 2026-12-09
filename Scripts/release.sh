@@ -15,10 +15,10 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PUBLISH=0
 [ "${1:-}" = "--publish" ] && PUBLISH=1
 
-# Publishing needs a GitHub repository; set DESKTOP_ROGUE_REPO (owner/name)
-# and authenticate gh first. Without it, only the build-and-package half runs.
+# Publishes to the project's GitHub repository; set DESKTOP_ROGUE_REPO
+# (owner/name) to publish somewhere else. gh must be authenticated.
 HOST="${DESKTOP_ROGUE_HOST:-github.com}"
-REPO="${DESKTOP_ROGUE_REPO:-}"
+REPO="${DESKTOP_ROGUE_REPO:-alexjohnson123/companion}"
 export GH_HOST="$HOST"
 OUT="build/release"
 VERSION="$(sed -n 's/.*MARKETING_VERSION: *"\{0,1\}\([0-9.]*\)"\{0,1\}.*/\1/p' project.yml | head -1)"
@@ -78,7 +78,7 @@ command -v gh >/dev/null 2>&1 || { echo "gh is required to publish" >&2; exit 1;
 echo "==> Publishing $TAG to $REPO"
 gh release create "$TAG" "$ZIP" \
     --repo "$REPO" \
-    --target trunk \
+    --target main \
     --title "Companion $VERSION" \
     --notes "Download \`Companion.zip\`, unzip, and drag \`Companion.app\` into Applications.
 

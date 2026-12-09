@@ -1,26 +1,26 @@
 #!/bin/bash
 # Installs Companion: the app itself, plus the agent hooks that feed it.
 #
-#   Scripts/install.sh                 # app (if missing) + hooks
-#   Scripts/install.sh --update        # replace the installed app with the latest release
-#   Scripts/install.sh --hooks-only    # skip the app — for people building from source
+#   Scripts/install.sh                 # app + hooks (builds it, from a clone with Xcode)
+#   Scripts/install.sh --download      # use the latest GitHub release instead of building
+#   Scripts/install.sh --update        # replace an installed release with the latest one
+#   Scripts/install.sh --hooks-only    # skip the app, just wire up the agents
 #
-# Runs from a clone, or from the copy inside the app bundle:
+# From a clone on a Mac with Xcode, it builds the app from that clone and
+# installs it, replacing any copy already there, so pulling and re-running is
+# how you update. Without Xcode it downloads the prebuilt app from the latest
+# GitHub release instead, which needs gh signed in to an account that can see
+# the repository. It also runs from the copy inside the app bundle:
 #
 #   /Applications/Companion.app/Contents/Resources/AgentPlugin/install.sh
-#
-# Nothing here needs Xcode or its Command Line Tools. Every tool it calls
-# (curl, ditto, plutil, xattr) ships with macOS, and the app arrives prebuilt
-# from a GitHub release, so someone who has never opened Xcode can run this.
 #
 # Re-runnable: every step is idempotent.
 
 set -euo pipefail
 
 HOST="${DESKTOP_ROGUE_HOST:-github.com}"
-# No repository is configured — this is a local project. Set
-# DESKTOP_ROGUE_REPO to fetch a release rather than build locally.
-REPO="${DESKTOP_ROGUE_REPO:-}"
+# Where releases are downloaded from. Set DESKTOP_ROGUE_REPO to use a fork.
+REPO="${DESKTOP_ROGUE_REPO:-alexjohnson123/companion}"
 BRANCH="${DESKTOP_ROGUE_BRANCH:-main}"
 APP_NAME="Companion.app"
 SUPPORT="$HOME/.companion"
@@ -28,11 +28,13 @@ MARKETPLACE="companion"
 
 HOOKS_ONLY=0
 UPDATE_APP=0
+FORCE_DOWNLOAD=0
 for arg in "$@"; do
     case "$arg" in
         --hooks-only) HOOKS_ONLY=1 ;;
         --update) UPDATE_APP=1 ;;
-        -h|--help) sed -n '2,12p' "${BASH_SOURCE[0]}" | cut -c3-; exit 0 ;;
+        --download) FORCE_DOWNLOAD=1 ;;
+        -h|--help) sed -n '2,18p' "${BASH_SOURCE[0]}" | cut -c3-; exit 0 ;;
         *) echo "Unknown option: $arg (try --help)"; exit 1 ;;
     esac
 done
@@ -85,9 +87,41 @@ app_destination() {
     fi
 }
 
-# There is no repository behind this project by default, so downloading a
-# release only works if DESKTOP_ROGUE_REPO names one and gh is authenticated
-# against it. Otherwise build locally and use --hooks-only.
+# A checkout of the source, rather than the copy inside an app bundle, with a
+# working Xcode to build it. `xcodebuild -version` fails when only the Command
+# Line Tools are installed, which can't build the project.
+can_build_here() {
+    [ "$FORCE_DOWNLOAD" -eq 0 ] \
+        && [ -n "$CHECKOUT" ] && [ -f "$CHECKOUT/project.yml" ] \
+        && xcodebuild -version >/dev/null 2>&1
+}
+
+build_app() {
+    local out="$CHECKOUT/build/install"
+    note "Building from $CHECKOUT with $(xcodebuild -version | head -1)."
+    note "This takes a minute or two the first time."
+    rm -rf "$out"
+    mkdir -p "$out"
+    if ! xcodebuild build \
+        -project "$CHECKOUT/Companion.xcodeproj" \
+        -scheme Companion \
+        -configuration Release \
+        -derivedDataPath "$out/DerivedData" \
+        CONFIGURATION_BUILD_DIR="$out/Products" \
+        > "$out/build.log" 2>&1
+    then
+        tail -20 "$out/build.log" | sed 's/^/    /'
+        fail "The build failed. The full log is in $out/build.log.
+    If it mentions the Xcode license, run: sudo xcodebuild -license accept
+    If it mentions first launch, run:      sudo xcodebuild -runFirstLaunch
+    Or skip building and use the release: Scripts/install.sh --download"
+    fi
+    [ -d "$out/Products/$APP_NAME" ] || fail "The build finished but made no $APP_NAME."
+    NEW_APP="$out/Products/$APP_NAME"
+}
+
+# Needs gh signed in to an account that can see the repository; while the
+# repository is private, that means one its owner has invited.
 download_app() {
     note "Downloading the latest release…"
     if command -v gh >/dev/null 2>&1 \
@@ -96,9 +130,11 @@ download_app() {
         return 0
     fi
     fail "Could not download Companion.zip from $REPO.
-    Download it from https://$HOST/$REPO/releases/latest, drag the app into
-    Applications, and run this script again with --hooks-only. Or just open the
-    app and use Preferences… → Set up agent hooks, which needs no terminal."
+    If you have Xcode, run this from a clone to build it instead. Otherwise
+    check you can see https://$HOST/$REPO (gh auth login, and accept the
+    invite if the repository is private), download the app from its
+    Releases page, drag it into Applications, and run this again with
+    --hooks-only. Or open the app and use Preferences… → Set up agent hooks."
 }
 
 install_app() {
@@ -106,24 +142,30 @@ install_app() {
     dest="$(app_destination)"
     app="$dest/$APP_NAME"
 
-    if [ -d "$app" ] && [ "$UPDATE_APP" -eq 0 ]; then
-        note "$app is already installed — re-run with --update to replace it."
-        return 0
+    if can_build_here; then
+        # A build is always fresh from the clone, so it always replaces: pull
+        # and re-run is the update.
+        build_app
+    else
+        if [ -d "$app" ] && [ "$UPDATE_APP" -eq 0 ]; then
+            note "$app is already installed — re-run with --update to replace it."
+            return 0
+        fi
+        download_app
+        # --noqtn keeps the download from arriving pre-quarantined; the app is
+        # signed ad-hoc rather than notarised, and a quarantined ad-hoc app is
+        # the one macOS refuses to open at all.
+        ditto -x -k --noqtn "$WORK/Companion.zip" "$WORK/unpacked" 2>/dev/null \
+            || fail "The downloaded archive would not expand."
+        [ -d "$WORK/unpacked/$APP_NAME" ] || fail "The archive did not contain $APP_NAME."
+        NEW_APP="$WORK/unpacked/$APP_NAME"
     fi
-
-    download_app
-    # --noqtn keeps the download from arriving pre-quarantined; the app is
-    # signed ad-hoc rather than notarised, and a quarantined ad-hoc app is the
-    # one macOS refuses to open at all.
-    ditto -x -k --noqtn "$WORK/app.zip" "$WORK/unpacked" 2>/dev/null \
-        || fail "The downloaded archive would not expand."
-    [ -d "$WORK/unpacked/$APP_NAME" ] || fail "The archive did not contain $APP_NAME."
 
     # Quit a running copy first, or the replace lands under a live process.
     osascript -e 'quit app "Companion"' >/dev/null 2>&1 || true
 
     rm -rf "$app"
-    ditto --noqtn "$WORK/unpacked/$APP_NAME" "$app" || fail "Could not copy the app into $dest."
+    ditto --noqtn "$NEW_APP" "$app" || fail "Could not copy the app into $dest."
     xattr -dr com.apple.quarantine "$app" >/dev/null 2>&1 || true
     note "Installed $app"
     APP_PATH="$app"
@@ -181,8 +223,12 @@ install_hook_script() {
 # Both agents read the same marketplace manifest at the root of this repo, so
 # each gets one source and one plugin. From a clone that source is the
 # checkout; piped from curl it is the repo itself, which both CLIs can fetch.
+# Once the app is installed, its bundled copy is the source: it is what the
+# app's own "Set up agent hooks" button registers, and it outlives the clone.
 marketplace_source() {
-    if [ -n "$CHECKOUT" ]; then echo "$CHECKOUT"; else echo "$REPO"; fi
+    if [ -n "$APP_PATH" ] && [ -f "$APP_PATH/Contents/Resources/AgentPlugin/.claude-plugin/marketplace.json" ]; then
+        echo "$APP_PATH/Contents/Resources/AgentPlugin"
+    elif [ -n "$CHECKOUT" ]; then echo "$CHECKOUT"; else echo "$REPO"; fi
 }
 
 # One agent failing must not take the other down with it: half a pet is still
