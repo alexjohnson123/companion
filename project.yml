@@ -1,0 +1,74 @@
+name: Companion
+options:
+  bundleIdPrefix: com.companion
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: YES
+    # Ad-hoc signing by default, so a fresh clone builds on any machine with no
+    # setup. A pinned team ID would fail to sign for anyone not in that team.
+    #
+    # The cost is that ad-hoc signatures change on every build, so macOS drops
+    # the Accessibility grant each time and the Dock Bubble anchor needs
+    # re-approving. To sign with your own team and keep the grant across
+    # rebuilds, see "Persistent Accessibility" in the README.
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+targets:
+  Companion:
+    type: application
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Companion
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.companion.Companion
+        INFOPLIST_KEY_CFBundleDisplayName: Companion
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        ENABLE_PREVIEWS: YES
+    # The agent integration rides inside the app, so a Mac with no developer
+    # tools can set itself up from the app alone — no clone, no terminal.
+    # Copied rather than listed as resources so the marketplace keeps the
+    # directory layout both CLIs expect, and copied from the repo root so
+    # there is one copy of each manifest rather than a bundled duplicate that
+    # can drift.
+    postBuildScripts:
+      - name: Bundle the agent integration
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          DEST="${BUILT_PRODUCTS_DIR}/${CONTENTS_FOLDER_PATH}/Resources/AgentPlugin"
+          rm -rf "$DEST"
+          mkdir -p "$DEST"
+          cp -R "${SRCROOT}/.claude-plugin" "$DEST/.claude-plugin"
+          cp -R "${SRCROOT}/plugins" "$DEST/plugins"
+          cp "${SRCROOT}/Scripts/rogue-event.sh" "$DEST/rogue-event.sh"
+          # install.sh rides along too, so someone who would rather use a
+          # terminal than the button gets there without a checkout either.
+          cp "${SRCROOT}/Scripts/install.sh" "$DEST/install.sh"
+          chmod 755 "$DEST/rogue-event.sh" "$DEST/install.sh"
+  CompanionTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: CompanionTests
+    dependencies:
+      - target: Companion
+schemes:
+  Companion:
+    build:
+      targets:
+        Companion: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - CompanionTests

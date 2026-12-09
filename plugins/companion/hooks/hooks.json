@@ -1,0 +1,73 @@
+{
+  "_comment": [
+    "The Claude Code half of the agent integration — the counterpart to",
+    "plugins/companion-codex/hooks/hooks.json, and the same six events, so",
+    "a Claude session and a Codex session reach the Pet by identical routes.",
+    "",
+    "Both halves call the copy of rogue-event.sh that Scripts/install.sh",
+    "places in ~/.companion/, rather than one inside the plugin, so the",
+    "hooks keep working wherever the checkout moves — and so there is one",
+    "script to update, not one per agent.",
+    "",
+    "'waiting' must come from PermissionRequest, not Notification. Notification",
+    "also fires on a 60-second idle nudge, which would mark a finished session",
+    "as blocked on you and stop the Pet for something that needs no answer.",
+    "PermissionRequest fires only on a real prompt, and carries tool_name — so",
+    "the Bubble can say what the session wants to do rather than just 'needs you'.",
+    "",
+    "PostToolUse is what ends a 'waiting'. Nothing else fires between approving",
+    "a permission and the end of the turn, so without it an approved session",
+    "stays marked as blocked on you — and since waiting outranks working, one",
+    "such session pins the Pet in place for the rest of the turn."
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "\"$HOME/.companion/rogue-event.sh\" idle", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "\"$HOME/.companion/rogue-event.sh\" working", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "\"$HOME/.companion/rogue-event.sh\" waiting", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "\"$HOME/.companion/rogue-event.sh\" working", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "\"$HOME/.companion/rogue-event.sh\" idle", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "\"$HOME/.companion/rogue-event.sh\" end", "timeout": 10, "async": true }
+        ]
+      }
+    ]
+  }
+}

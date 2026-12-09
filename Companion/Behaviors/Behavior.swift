@@ -1,0 +1,43 @@
+import Foundation
+
+/// An animation state of the active Pet.
+enum Behavior: String, CaseIterable, Sendable {
+    case wander
+    /// Nosing about: a stretch of the wander, taken about 15% of the time a
+    /// working Pet is on the move. Chosen at random rather than derived, but
+    /// only ever in place of a wander, so it still reads "my agents are busy".
+    case explore
+    case sit
+    case sleep
+    /// A brief celebration when a Bubble arrives. Unlike the others this is not
+    /// derived from the Status — it interrupts, then hands the Pet back.
+    case play
+    /// The play with a bounce in it: the same frames, the Pet hopping on the
+    /// spot as it bows. Only ever shown on request — from the Demo menu or the
+    /// Dog Party — never by the Agent Sessions.
+    case hop
+    /// "Please look at me": a sleeping Pet opens its eyes and looks up at you
+    /// for a few seconds before dozing off again. Also self-managed rather
+    /// than derived.
+    case plead
+
+    /// Named by what it shows, for the demo menu.
+    var displayName: String {
+        switch self {
+        case .wander: "Wandering"
+        case .explore: "Exploring"
+        case .sit: "Waiting on you"
+        case .sleep: "Asleep"
+        case .play: "Playing"
+        case .hop: "Hopping"
+        case .plead: "Pleading"
+        }
+    }
+
+    /// Drawn over the Pet in whichever Habitat is showing it. Sleep leans on
+    /// this: a sprite Companion ships one sleeping frame, and the badge is
+    /// what distinguishes it from simply standing still.
+    var badge: String? {
+        self == .sleep ? "z Z" : nil
+    }
+}

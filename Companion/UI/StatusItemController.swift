@@ -1,0 +1,164 @@
+import AppKit
+
+/// The status item: the app's permanent surface, so it can run with nothing on
+/// screen. Names the Status, moves the Pet between Habitats, and opens the
+/// control window.
+@MainActor
+final class StatusItemController: NSObject, NSMenuDelegate {
+    private var item: NSStatusItem?
+    private var state: AppState?
+    private var openPreferences: (() -> Void)?
+    private var openParty: (() -> Void)?
+
+    func install(state: AppState, openPreferences: @escaping () -> Void, openParty: @escaping () -> Void) {
+        self.state = state
+        self.openPreferences = openPreferences
+        self.openParty = openParty
+
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let menu = NSMenu()
+        menu.delegate = self
+        item.menu = menu
+        self.item = item
+        refreshIcon()
+    }
+
+    /// The Pet's own art identifies the app, so the icon follows the chosen
+    /// Companion.
+    func refreshIcon() {
+        guard let state else { return }
+        let icon = MenuBarIcon.image(companion: state.companion)
+        // Not a template: the point of the icon is that it's the Pet.
+        icon.isTemplate = false
+        item?.button?.image = icon
+    }
+
+    /// Rebuilt on every open, so the Status line and the Habitat toggle can
+    /// never show something stale.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        guard let state else { return }
+        menu.removeAllItems()
+
+        let status = NSMenuItem(title: state.agents.status.summary, action: nil, keyEquivalent: "")
+        status.isEnabled = false
+        menu.addItem(status)
+        menu.addItem(.separator())
+
+        let habitat = NSMenuItem(
+            title: state.habitat == .dock ? "Roam the Screen" : "Return to the Dock",
+            action: #selector(toggleHabitat),
+            keyEquivalent: ""
+        )
+        habitat.target = self
+        menu.addItem(habitat)
+
+        let party = NSMenuItem(title: "Dog party!", action: #selector(showParty), keyEquivalent: "")
+        party.target = self
+        menu.addItem(party)
+        menu.addItem(.separator())
+
+        let preferences = NSMenuItem(title: "Preferences…", action: #selector(showPreferences), keyEquivalent: ",")
+        preferences.target = self
+        menu.addItem(preferences)
+        menu.addItem(.separator())
+
+        let demo = NSMenuItem(title: "Demo", action: nil, keyEquivalent: "")
+        demo.submenu = makeDemoMenu(state: state)
+        menu.addItem(demo)
+        menu.addItem(.separator())
+
+        menu.addItem(
+            withTitle: "Quit Companion",
+            action: #selector(NSApplication.terminate(_:)),
+            keyEquivalent: "q"
+        )
+    }
+
+    /// Holds the Pet in one state so it can be shown to someone, rather than
+    /// waiting for a session to produce it. Ticked item = what's being held;
+    /// "Follow My Sessions" is ticked when the Pet is a readout again.
+    private func makeDemoMenu(state: AppState) -> NSMenu {
+        let menu = NSMenu()
+        for behavior in Behavior.allCases {
+            let item = NSMenuItem(
+                title: behavior.displayName,
+                action: #selector(pinBehavior(_:)),
+                keyEquivalent: ""
+            )
+            item.target = self
+            item.representedObject = behavior.rawValue
+            item.state = state.engine.pinned == behavior ? .on : .off
+            menu.addItem(item)
+        }
+
+        menu.addItem(.separator())
+        let bubble = NSMenuItem(title: "Show a Bubble", action: #selector(showSampleBubble), keyEquivalent: "")
+        bubble.target = self
+        menu.addItem(bubble)
+
+        menu.addItem(.separator())
+        let live = NSMenuItem(title: "Follow My Sessions", action: #selector(unpinBehavior), keyEquivalent: "")
+        live.target = self
+        live.state = state.engine.pinned == nil ? .on : .off
+        menu.addItem(live)
+        return menu
+    }
+
+    @objc private func pinBehavior(_ sender: NSMenuItem) {
+        guard
+            let raw = sender.representedObject as? String,
+            let behavior = Behavior(rawValue: raw)
+        else { return }
+        state?.engine.pin(behavior)
+    }
+
+    @objc private func unpinBehavior() {
+        state?.engine.unpin()
+    }
+
+    @objc private func showSampleBubble() {
+        state?.presentSampleBubble()
+    }
+
+    @objc private func toggleHabitat() {
+        state?.toggleHabitat()
+    }
+
+    @objc private func showPreferences() {
+        openPreferences?()
+    }
+
+    @objc private func showParty() {
+        openParty?()
+    }
+}
+
+/// The Pet, shrunk to the menu bar. Habitat frames are cached and shared, so
+/// the resize draws into a copy rather than resizing one of them.
+@MainActor
+enum MenuBarIcon {
+    /// Fits the menu bar's icon slot without crowding its neighbours.
+    static let side: CGFloat = 18
+
+    private static var cache: [Companion: NSImage] = [:]
+
+    static func image(companion: Companion) -> NSImage {
+        if let cached = cache[companion] { return cached }
+
+        let source = PetRenderer.frame(
+            companion: companion,
+            behavior: .sit,
+            frameIndex: 0,
+            facingRight: true
+        )
+        let icon = NSImage(size: NSSize(width: side, height: side), flipped: false) { bounds in
+            // Nearest-neighbor turns a 256pt sprite into noise at this size;
+            // smoothing keeps the silhouette readable.
+            NSGraphicsContext.current?.imageInterpolation = .high
+            source?.draw(in: bounds)
+            return true
+        }
+        cache[companion] = icon
+        return icon
+    }
+}

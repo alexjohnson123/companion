@@ -1,0 +1,287 @@
+#!/bin/bash
+# Installs Companion: the app itself, plus the agent hooks that feed it.
+#
+#   Scripts/install.sh                 # app (if missing) + hooks
+#   Scripts/install.sh --update        # replace the installed app with the latest release
+#   Scripts/install.sh --hooks-only    # skip the app — for people building from source
+#
+# Runs from a clone, or from the copy inside the app bundle:
+#
+#   /Applications/Companion.app/Contents/Resources/AgentPlugin/install.sh
+#
+# Nothing here needs Xcode or its Command Line Tools. Every tool it calls
+# (curl, ditto, plutil, xattr) ships with macOS, and the app arrives prebuilt
+# from a GitHub release, so someone who has never opened Xcode can run this.
+#
+# Re-runnable: every step is idempotent.
+
+set -euo pipefail
+
+HOST="${DESKTOP_ROGUE_HOST:-github.com}"
+# No repository is configured — this is a local project. Set
+# DESKTOP_ROGUE_REPO to fetch a release rather than build locally.
+REPO="${DESKTOP_ROGUE_REPO:-}"
+BRANCH="${DESKTOP_ROGUE_BRANCH:-main}"
+APP_NAME="Companion.app"
+SUPPORT="$HOME/.companion"
+MARKETPLACE="companion"
+
+HOOKS_ONLY=0
+UPDATE_APP=0
+for arg in "$@"; do
+    case "$arg" in
+        --hooks-only) HOOKS_ONLY=1 ;;
+        --update) UPDATE_APP=1 ;;
+        -h|--help) sed -n '2,12p' "${BASH_SOURCE[0]}" | cut -c3-; exit 0 ;;
+        *) echo "Unknown option: $arg (try --help)"; exit 1 ;;
+    esac
+done
+
+step() { printf '\n\033[1m==>\033[0m %s\n' "$1"; }
+note() { printf '    %s\n' "$1"; }
+fail() { printf '\n\033[31mFailed:\033[0m %s\n' "$1" >&2; exit 1; }
+
+WORK="$(mktemp -d -t companion-install)"
+trap 'rm -rf "$WORK"' EXIT
+
+# Where the plugin manifests are, when this script sits next to them: beside
+# it inside the app bundle, or a directory up in a checkout. Piped from curl
+# there is no script on disk at all, so everything is fetched from GitHub.
+CHECKOUT=""
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+    here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    for candidate in "$here" "$here/.."; do
+        if [ -f "$candidate/.claude-plugin/marketplace.json" ]; then
+            CHECKOUT="$(cd "$candidate" && pwd)"
+            break
+        fi
+    done
+fi
+
+# Run from inside the app bundle, the app is self-evidently already installed —
+# so don't go and download a second copy of it over the top.
+case "$CHECKOUT" in
+    *.app/Contents/Resources*) HOOKS_ONLY=1 ;;
+esac
+
+# ---------------------------------------------------------------- the app
+
+require_supported_macos() {
+    local major
+    major="$(sw_vers -productVersion | cut -d. -f1)"
+    if [ "$major" -lt 26 ] 2>/dev/null; then
+        fail "Companion needs macOS 26 or later — this Mac runs $(sw_vers -productVersion)."
+    fi
+}
+
+# Where the app can go. /Applications for everyone, ~/Applications when this
+# account cannot write there (a managed Mac, or a non-admin login).
+app_destination() {
+    if [ -w /Applications ]; then
+        echo "/Applications"
+    else
+        mkdir -p "$HOME/Applications"
+        echo "$HOME/Applications"
+    fi
+}
+
+# There is no repository behind this project by default, so downloading a
+# release only works if DESKTOP_ROGUE_REPO names one and gh is authenticated
+# against it. Otherwise build locally and use --hooks-only.
+download_app() {
+    note "Downloading the latest release…"
+    if command -v gh >/dev/null 2>&1 \
+        && GH_HOST="$HOST" gh release download --repo "$REPO" \
+            --pattern 'Companion.zip' --dir "$WORK" --clobber >/dev/null 2>&1; then
+        return 0
+    fi
+    fail "Could not download Companion.zip from $REPO.
+    Download it from https://$HOST/$REPO/releases/latest, drag the app into
+    Applications, and run this script again with --hooks-only. Or just open the
+    app and use Preferences… → Set up agent hooks, which needs no terminal."
+}
+
+install_app() {
+    local dest app
+    dest="$(app_destination)"
+    app="$dest/$APP_NAME"
+
+    if [ -d "$app" ] && [ "$UPDATE_APP" -eq 0 ]; then
+        note "$app is already installed — re-run with --update to replace it."
+        return 0
+    fi
+
+    download_app
+    # --noqtn keeps the download from arriving pre-quarantined; the app is
+    # signed ad-hoc rather than notarised, and a quarantined ad-hoc app is the
+    # one macOS refuses to open at all.
+    ditto -x -k --noqtn "$WORK/app.zip" "$WORK/unpacked" 2>/dev/null \
+        || fail "The downloaded archive would not expand."
+    [ -d "$WORK/unpacked/$APP_NAME" ] || fail "The archive did not contain $APP_NAME."
+
+    # Quit a running copy first, or the replace lands under a live process.
+    osascript -e 'quit app "Companion"' >/dev/null 2>&1 || true
+
+    rm -rf "$app"
+    ditto --noqtn "$WORK/unpacked/$APP_NAME" "$app" || fail "Could not copy the app into $dest."
+    xattr -dr com.apple.quarantine "$app" >/dev/null 2>&1 || true
+    note "Installed $app"
+    APP_PATH="$app"
+}
+
+# -------------------------------------------------------------- the hooks
+
+# The hook script lives in Scripts/ in a checkout and beside this script in the
+# app bundle. Echoes whichever is there.
+local_hook_script() {
+    for candidate in "$CHECKOUT/Scripts/rogue-event.sh" "$CHECKOUT/rogue-event.sh"; do
+        if [ -f "$candidate" ]; then
+            echo "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+install_hook_script() {
+    mkdir -p "$SUPPORT/sessions"
+    if [ -n "$CHECKOUT" ] && source_script="$(local_hook_script)"; then
+        install -m 755 "$source_script" "$SUPPORT/rogue-event.sh"
+    else
+        # An internal repository serves no raw files anonymously, so gh is the
+        # only way to read one without a checkout.
+        if command -v gh >/dev/null 2>&1 && GH_HOST="$HOST" gh api \
+            "repos/$REPO/contents/Scripts/rogue-event.sh?ref=$BRANCH" \
+            -H "Accept: application/vnd.github.raw" > "$WORK/rogue-event.sh" 2>/dev/null \
+            && [ -s "$WORK/rogue-event.sh" ]
+        then
+            install -m 755 "$WORK/rogue-event.sh" "$SUPPORT/rogue-event.sh"
+        else
+            fail "Could not fetch the hook script from $REPO.
+    Run this script from a checkout, or from inside the app bundle at
+    /Applications/Companion.app/Contents/Resources/AgentPlugin/install.sh"
+        fi
+    fi
+    note "Installed $SUPPORT/rogue-event.sh"
+
+    # The hook script swallows its own errors so it can never block an agent —
+    # which also means a broken install is silent. Prove it writes, here, once.
+    local probe="install-self-test"
+    printf '{"session_id":"%s","cwd":"%s"}' "$probe" "$PWD" \
+        | "$SUPPORT/rogue-event.sh" idle >/dev/null 2>&1
+    if [ -f "$SUPPORT/sessions/$probe.json" ]; then
+        rm -f "$SUPPORT/sessions/$probe.json"
+        note "Self-test passed: the hook script writes session files."
+    else
+        fail "The hook script wrote no session file. Run it by hand to see why:
+    echo '{\"session_id\":\"x\"}' | $SUPPORT/rogue-event.sh idle"
+    fi
+}
+
+# Both agents read the same marketplace manifest at the root of this repo, so
+# each gets one source and one plugin. From a clone that source is the
+# checkout; piped from curl it is the repo itself, which both CLIs can fetch.
+marketplace_source() {
+    if [ -n "$CHECKOUT" ]; then echo "$CHECKOUT"; else echo "$REPO"; fi
+}
+
+# One agent failing must not take the other down with it: half a pet is still
+# a working pet, and an installer that aborts on the second agent leaves the
+# first one wired up with nobody told about it. Every failure here is a
+# warning, and the summary at the end says what actually got connected.
+WIRED=""
+UNWIRED=""
+
+register_claude_plugin() {
+    if ! command -v claude >/dev/null 2>&1; then
+        note "claude not found on PATH — skipping the Claude Code plugin."
+        return 0
+    fi
+    claude plugin marketplace add "$(marketplace_source)" 2>&1 | sed 's/^/    /' || true
+    claude plugin marketplace update "$MARKETPLACE" >/dev/null 2>&1 || true
+    if claude plugin install "companion@$MARKETPLACE" 2>&1 | sed 's/^/    /'; then
+        note "Claude Code plugin installed."
+        WIRED="$WIRED Claude"
+    else
+        note "WARNING: could not install the Claude Code plugin."
+        note "Check: claude plugin list"
+        UNWIRED="$UNWIRED Claude"
+    fi
+}
+
+register_codex_plugin() {
+    if ! command -v codex >/dev/null 2>&1; then
+        note "codex not found on PATH — skipping the Codex plugin."
+        return 0
+    fi
+    # Codex refuses a marketplace whose name it already knows from a different
+    # source. That is precisely what an upgrade looks like — the source is a
+    # path inside the app bundle, and the bundle moved, or an older install
+    # pointed at a checkout. Drop the stale entry and add this one in its
+    # place; removing a marketplace does not disturb the installed plugin.
+    # Quietly, because the rejection is expected on every upgrade and its
+    # error text reads like a failed install to someone watching.
+    if ! codex plugin marketplace add "$(marketplace_source)" >/dev/null 2>&1; then
+        note "Replacing an older companion marketplace entry…"
+        codex plugin marketplace remove "$MARKETPLACE" >/dev/null 2>&1 || true
+        codex plugin marketplace add "$(marketplace_source)" 2>&1 | sed 's/^/    /' || true
+    fi
+    # `plugin add` snapshots the plugin, so re-running after a hooks.json edit
+    # needs the old copy gone first.
+    codex plugin remove "companion-codex@$MARKETPLACE" >/dev/null 2>&1 || true
+    codex plugin add "companion-codex@$MARKETPLACE" 2>&1 | sed 's/^/    /' || true
+    # `plugin add` can succeed while the plugin stays disabled, so confirm.
+    local listing
+    listing="$(codex plugin list 2>/dev/null || true)"
+    if printf '%s' "$listing" | grep -q "companion-codex@$MARKETPLACE.*installed"; then
+        note "Codex plugin installed and enabled."
+        WIRED="$WIRED Codex"
+    elif [ -z "$listing" ]; then
+        # Silence is not the same answer as absence. Run under a sandbox that
+        # denies ~/.codex, `plugin list` prints nothing at all, and calling
+        # that "not installed" sends people hunting a failure that never
+        # happened.
+        note "Could not verify the Codex plugin — 'codex plugin list' returned nothing."
+        note "That usually means this shell can't read ~/.codex, not that the install failed."
+        note "Check by hand: codex plugin list | grep companion"
+    else
+        note "WARNING: the Codex plugin is not showing as installed."
+        note "Check: codex plugin list | grep companion"
+        UNWIRED="$UNWIRED Codex"
+    fi
+}
+
+# ------------------------------------------------------------------- run
+
+require_supported_macos
+
+APP_PATH=""
+if [ "$HOOKS_ONLY" -eq 0 ]; then
+    step "Installing the app"
+    install_app
+else
+    step "Skipping the app (--hooks-only)"
+fi
+
+step "Installing the hook script"
+install_hook_script
+
+step "Wiring up the agents"
+register_claude_plugin
+register_codex_plugin
+
+if [ -n "$APP_PATH" ]; then
+    step "Starting Companion"
+    open "$APP_PATH" || note "Could not launch it — open $APP_PATH by hand."
+fi
+
+step "Done"
+[ -n "$WIRED" ] && note "Reporting to the pet:$WIRED"
+[ -n "$UNWIRED" ] && note "NOT reporting to the pet:$UNWIRED — see the warnings above."
+note "The pet lives in the menu bar. Click it to move between the Dock and the screen."
+if command -v codex >/dev/null 2>&1; then
+    note ""
+    note "One manual step is left for Codex: it gates hook commands behind a trust"
+    note "prompt, and a non-interactive run silently skips untrusted hooks. Start an"
+    note "interactive 'codex' session once and approve the companion hooks."
+fi

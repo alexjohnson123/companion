@@ -1,0 +1,25 @@
+{
+  "name": "companion",
+  "owner": {
+    "name": "Companion"
+  },
+  "metadata": {
+    "description": "Session reporting for the Companion desktop pet."
+  },
+  "plugins": [
+    {
+      "name": "companion",
+      "description": "Reports Claude Code session activity (working, waiting, finished) to the Companion desktop pet.",
+      "source": "./plugins/companion",
+      "version": "0.1.0",
+      "strict": false
+    },
+    {
+      "name": "companion-codex",
+      "description": "Reports Codex session activity (working, waiting, finished) to the Companion desktop pet.",
+      "source": "./plugins/companion-codex",
+      "version": "0.1.0",
+      "strict": false
+    }
+  ]
+}

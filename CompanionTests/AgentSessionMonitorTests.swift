@@ -1,0 +1,190 @@
+import Foundation
+import Testing
+@testable import Companion
+
+struct AgentSessionMonitorTests {
+    private let now = Date(timeIntervalSince1970: 1_000_000)
+
+    private func session(_ state: AgentSession.State, age: TimeInterval = 0) -> AgentSession {
+        AgentSession(state: state, label: "repo", timestamp: now.timeIntervalSince1970 - age)
+    }
+
+    @Test func waitingWinsOverWorking() {
+        let activity = AgentSessionMonitor.aggregate(
+            [session(.working), session(.waiting), session(.waiting), session(.idle)],
+            now: now
+        )
+        #expect(activity == .waiting(count: 2))
+    }
+
+    @Test func workingWhenNobodyWaits() {
+        let activity = AgentSessionMonitor.aggregate(
+            [session(.working), session(.idle)],
+            now: now
+        )
+        #expect(activity == .working(count: 1))
+    }
+
+    @Test func quietWhenAllIdleOrEmpty() {
+        #expect(AgentSessionMonitor.aggregate([], now: now) == .quiet)
+        #expect(AgentSessionMonitor.aggregate([session(.idle)], now: now) == .quiet)
+    }
+
+    @Test func deadSessionsAreIgnored() {
+        let activity = AgentSessionMonitor.aggregate(
+            [session(.waiting, age: AgentSessionMonitor.sessionTimeToLive + 1)],
+            now: now
+        )
+        #expect(activity == .quiet)
+    }
+
+    @Test func messagesAnnounceNewlyWaitingAndFreshlyFinishedSessions() {
+        let previous = [
+            "a": session(.working),
+            "b": session(.working),
+            "c": session(.idle),
+            "d": session(.waiting),
+        ]
+        let current = [
+            "a": session(.waiting), // became blocked on the user
+            "b": session(.idle),    // finished its turn
+            "c": session(.idle),    // unchanged
+            "d": session(.waiting), // still waiting — already announced
+        ]
+        let messages = AgentSessionMonitor.messages(from: previous, to: current, activityResolver: { _ in nil })
+        #expect(messages == ["repo ready", "repo — needs you"])
+    }
+
+    @Test func labelChainPrefersCmuxThenTranscriptThenFolder() {
+        var subject = session(.idle)
+        subject.workspace = "ws-1"
+        subject.transcriptPath = "/tmp/whatever.jsonl"
+
+        #expect(AgentSessionMonitor.label(
+            for: subject,
+            workspaceTitle: { _ in "Fixing PDF export bug" },
+            transcriptTitle: { _ in "Transcript topic" }
+        ) == "Fixing PDF export bug")
+
+        #expect(AgentSessionMonitor.label(
+            for: subject,
+            workspaceTitle: { _ in nil },
+            transcriptTitle: { _ in "Transcript topic" }
+        ) == "Transcript topic")
+
+        #expect(AgentSessionMonitor.label(
+            for: subject,
+            workspaceTitle: { _ in nil },
+            transcriptTitle: { _ in nil }
+        ) == "repo")
+    }
+
+    @Test func messagesUseTheResolvedLabel() {
+        let messages = AgentSessionMonitor.messages(
+            from: ["a": session(.working)],
+            to: ["a": session(.idle)],
+            labelResolver: { _ in "Day One collections bug tickets" },
+            activityResolver: { _ in nil }
+        )
+        #expect(messages == ["Day One collections bug tickets ready"])
+    }
+
+    @Test func waitingPhraseCompressesTheNotificationMessage() {
+        #expect(AgentSessionMonitor.waitingPhrase(from: "Claude needs your permission to use Bash") == "wants to use Bash")
+        #expect(AgentSessionMonitor.waitingPhrase(from: "Claude is waiting for your input") == "needs you")
+        #expect(AgentSessionMonitor.waitingPhrase(from: nil) == "needs you")
+    }
+
+    @Test func newAndDepartedSessionsStayQuiet() {
+        // A brand-new working session and a removed one say nothing; a session
+        // that appears already-idle (SessionStart) says nothing either.
+        #expect(AgentSessionMonitor.messages(
+            from: ["gone": session(.working)],
+            to: ["fresh": session(.idle)],
+            activityResolver: { _ in nil }
+        ).isEmpty)
+        #expect(AgentSessionMonitor.messages(
+            from: [:],
+            to: ["fresh": session(.working)],
+            activityResolver: { _ in nil }
+        ).isEmpty)
+    }
+
+    @Test func nonDefaultAgentsAreNamedInTheLabel() {
+        var codex = session(.idle)
+        codex.agent = "Codex"
+        #expect(AgentSessionMonitor.label(
+            for: codex,
+            workspaceTitle: { _ in nil },
+            transcriptTitle: { _ in nil }
+        ) == "repo (Codex)")
+
+        var claude = session(.idle)
+        claude.agent = "Claude"
+        #expect(AgentSessionMonitor.label(
+            for: claude,
+            workspaceTitle: { _ in nil },
+            transcriptTitle: { _ in nil }
+        ) == "repo")
+    }
+
+    @Test func waitingSaysWhatTheSessionIsBlockedOn() {
+        var subject = session(.waiting)
+        subject.message = "Claude is waiting for your input"
+
+        // The transcript's actual pending call beats the generic hook text.
+        #expect(AgentSessionMonitor.waitingPhrase(
+            for: subject,
+            activity: TranscriptActivity(tool: "run: git push origin", message: nil)
+        ) == "wants to run: git push origin")
+
+        // With no transcript yet, the hook's tool name is the next best thing.
+        subject.toolName = "Bash"
+        #expect(AgentSessionMonitor.waitingPhrase(for: subject, activity: nil) == "wants to use Bash")
+
+        subject.toolName = nil
+        #expect(AgentSessionMonitor.waitingPhrase(for: subject, activity: nil) == "needs you")
+    }
+
+    @Test func finishedSessionsReportWhatTheyDid() {
+        var subject = session(.idle)
+
+        // Codex supplies its closing message directly on the hook payload.
+        subject.summary = "Fixed the sync bug in EntryStore. Tests pass."
+        #expect(AgentSessionMonitor.finishedPhrase(for: subject, activity: nil) == "Fixed the sync bug in EntryStore")
+
+        // Claude's equivalent comes from the transcript.
+        subject.summary = nil
+        #expect(AgentSessionMonitor.finishedPhrase(
+            for: subject,
+            activity: TranscriptActivity(tool: nil, message: "Reviewed the PR")
+        ) == "Reviewed the PR")
+
+        // Nothing to say means the Bubble falls back to a plain "ready".
+        #expect(AgentSessionMonitor.finishedPhrase(for: subject, activity: nil) == nil)
+    }
+
+    @Test func finishedMessageIsAppendedToTheLabel() {
+        var done = session(.idle)
+        done.summary = "Renamed the export column."
+        let messages = AgentSessionMonitor.messages(
+            from: ["a": session(.working)],
+            to: ["a": done],
+            activityResolver: { _ in nil }
+        )
+        #expect(messages == ["repo — Renamed the export column"])
+    }
+
+    @Test func sessionFilesFromTheHookScriptDecode() throws {
+        let json = Data(#"""
+        {"state": "waiting", "label": "companion", "agent": "Codex", "toolName": "Bash",
+         "summary": "Done.", "timestamp": 1753000000.12}
+        """#.utf8)
+        let decoded = try JSONDecoder().decode(AgentSession.self, from: json)
+        #expect(decoded.state == .waiting)
+        #expect(decoded.label == "companion")
+        #expect(decoded.agent == "Codex")
+        #expect(decoded.toolName == "Bash")
+        #expect(decoded.summary == "Done.")
+    }
+}
