@@ -145,6 +145,11 @@ struct AgentHookInstaller: Sendable {
         guard install.succeeded else {
             return .failed(Self.firstLine(of: install.output) ?? "the \(agent.displayName) CLI reported an error")
         }
+        // Claude caches a plugin by version, and installing one it already
+        // has is a no-op, so a newer app's hooks need an explicit update.
+        if agent == .claude {
+            _ = await runner.run(executable, arguments: ["plugin", "update", selector])
+        }
         return .connected
     }
 
@@ -268,24 +273,50 @@ struct ProcessRunner: CommandRunning {
                     return
                 }
 
-                // Only the pid crosses into the watchdog: Process itself isn't
-                // Sendable, and a signal is all that's needed.
-                let pid = process.processIdentifier
-                let watchdog = DispatchWorkItem { kill(pid, SIGTERM) }
-                DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: watchdog)
+                // Drained on its own thread, before waiting: a command that
+                // fills the pipe buffer blocks forever if nobody reads it. The
+                // read ends only when every holder of the pipe has exited,
+                // which a stray child of the shell may never do, so the wait
+                // for it is bounded rather than the read itself.
+                let output = OutputBox()
+                let drained = DispatchSemaphore(value: 0)
+                let reader = pipe.fileHandleForReading
+                DispatchQueue.global(qos: .userInitiated).async {
+                    output.data = reader.readDataToEndOfFile()
+                    drained.signal()
+                }
 
-                // Read before waiting: a command that fills the pipe buffer
-                // blocks forever if nobody is draining it.
-                let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                if drained.wait(timeout: .now() + timeout) == .timedOut {
+                    // SIGKILL, not SIGTERM: an interactive shell — which is
+                    // what the agent lookup runs — ignores SIGTERM.
+                    kill(process.processIdentifier, SIGKILL)
+                    if drained.wait(timeout: .now() + 2) == .timedOut {
+                        continuation.resume(
+                            returning: CommandOutcome(status: -1, output: "Timed out after \(Int(timeout)) seconds")
+                        )
+                        return
+                    }
+                }
                 process.waitUntilExit()
-                watchdog.cancel()
                 continuation.resume(
                     returning: CommandOutcome(
                         status: process.terminationStatus,
-                        output: String(decoding: data, as: UTF8.self)
+                        output: String(decoding: output.data, as: UTF8.self)
                     )
                 )
             }
         }
+    }
+}
+
+/// Carries a command's output from the thread that drains its pipe to the one
+/// that reports it. The semaphore orders the write before the read; the lock
+/// keeps a late write, after a timeout, from racing anything.
+private final class OutputBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored = Data()
+    var data: Data {
+        get { lock.withLock { stored } }
+        set { lock.withLock { stored = newValue } }
     }
 }

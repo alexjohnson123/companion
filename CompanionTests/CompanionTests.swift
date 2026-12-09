@@ -265,4 +265,19 @@ struct CompanionTests {
         guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
         return NSBitmapImageRep(cgImage: cgImage).representation(using: .png, properties: [:])
     }
+
+    @Test func zoomiesOnBorrowedWalkArtStrideEveryTick() throws {
+        // Without frames of its own, a zooming dog swaps between its walk's two
+        // full strides on every tick, twice the walk's cadence.
+        for companion in Companion.allCases where companion.artBehavior(for: .zoomies) == .wander {
+            func image(_ behavior: Behavior, _ index: Int) throws -> Data? {
+                try #require(SpriteLibrary.frame(companion: companion, behavior: behavior, frameIndex: index, facingRight: true)).tiffRepresentation
+            }
+            let strideA = try image(.wander, 0), strideB = try image(.wander, 2)
+            #expect(strideA != strideB)
+            for tick in 0..<6 {
+                #expect(try image(.zoomies, tick) == (tick.isMultiple(of: 2) ? strideA : strideB), "\(companion) tick \(tick)")
+            }
+        }
+    }
 }

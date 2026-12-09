@@ -30,6 +30,10 @@ struct AgentSession: Codable, Equatable, Sendable {
     var summary: String?
     /// Which agent reported this session ("Claude", "Codex").
     var agent: String?
+    /// The agent's process, when the hook found it. A session whose process
+    /// has exited is over even if no SessionEnd arrived, as when its terminal
+    /// was closed.
+    var pid: Int32?
 }
 
 /// The aggregate Status across all live Agent Sessions. `waiting` wins over
@@ -74,14 +78,34 @@ final class AgentSessionMonitor {
 
     private let directory: URL
     private let now: () -> Date
+    private let isAlive: (Int32) -> Bool
     private var source: (any DispatchSourceFileSystemObject)?
     private var refreshLoop: Task<Void, Never>?
     private var sessionsByID: [String: AgentSession] = [:]
     private var hasLoadedOnce = false
 
-    init(directory: URL = AgentSessionMonitor.defaultDirectory, now: @escaping () -> Date = { Date() }) {
+    init(
+        directory: URL = AgentSessionMonitor.defaultDirectory,
+        now: @escaping () -> Date = { Date() },
+        isAlive: @escaping (Int32) -> Bool = AgentSessionMonitor.processIsAlive
+    ) {
         self.directory = directory
         self.now = now
+        self.isAlive = isAlive
+    }
+
+    /// True while `pid` names a running process. EPERM means it exists but
+    /// belongs to someone else, which still counts as running.
+    nonisolated static func processIsAlive(_ pid: Int32) -> Bool {
+        kill(pid, 0) == 0 || errno == EPERM
+    }
+
+    /// A session that is over without having said so: silent for longer than
+    /// the time-to-live, or its agent's process has exited.
+    private func isDead(_ session: AgentSession) -> Bool {
+        if now().timeIntervalSince1970 - session.timestamp >= Self.sessionTimeToLive { return true }
+        if let pid = session.pid, !isAlive(pid) { return true }
+        return false
     }
 
     func start() {
@@ -103,8 +127,8 @@ final class AgentSessionMonitor {
             self.source = source
         }
 
-        // File events don't fire when a session merely ages past the TTL, so
-        // re-evaluate periodically as well.
+        // File events don't fire when a session ages past the TTL or its
+        // agent exits, so re-evaluate periodically as well.
         refreshLoop = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(60))
@@ -133,6 +157,12 @@ final class AgentSessionMonitor {
                 // A session the app can't read is a session the Pet will never
                 // reflect — the hook looks like it is working from the outside.
                 Log.agents.error("unreadable session file: \(url.lastPathComponent, privacy: .public)")
+                continue
+            }
+            // Removed rather than skipped, or the spool fills with every
+            // session that ever ended without a SessionEnd.
+            if isDead(session) {
+                try? FileManager.default.removeItem(at: url)
                 continue
             }
             sessions[url.deletingPathExtension().lastPathComponent] = session

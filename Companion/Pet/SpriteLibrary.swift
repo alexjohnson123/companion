@@ -42,7 +42,17 @@ enum SpriteLibrary {
     ) -> NSImage? {
         let frames = max(companion.frameCount(for: behavior), 1)
         let step = frameIndex / Companion.ticksPerFrame(for: behavior)
-        let pose = step % frames
+        var pose = step % frames
+        // Zoomies on borrowed walk art: alternate the walk's two full strides
+        // (frames 0 and 2 in the drawn dogs' WALK tables; 1 and 3 are the
+        // passing poses between them) on every tick, which doubles the walk's
+        // cadence. A tick is the fastest a frame can change,
+        // so this is as quick as the legs can go without frames of their own,
+        // and without it the feet slide while the dog covers three times the
+        // ground.
+        if behavior == .zoomies, companion.artBehavior(for: .zoomies) == .wander, frames == 4 {
+            pose = step.isMultiple(of: 2) ? 0 : 2
+        }
         // A Behavior with one bundled frame would otherwise sit perfectly
         // still, which reads as frozen rather than resting.
         let offset: CGFloat = if behavior == .hop {

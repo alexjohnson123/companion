@@ -165,6 +165,10 @@ final class BehaviorEngine {
     func celebrate() {
         guard pinned == nil else { return }
         playTicksRemaining = Self.playTicks
+        // The play replaces any plea in progress, and the countdown starts
+        // over, or a Pet that was about to plead would do it the moment the
+        // play ends and its "hi" would cut short the Bubble it was playing for.
+        rearmPlea()
         if adopt(.play) { onTick?() }
     }
 

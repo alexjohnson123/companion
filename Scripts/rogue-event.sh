@@ -40,7 +40,9 @@ SESSION_ID="$(field session_id)"
 # The id names a file and arrives from outside, so keep it to characters that
 # can only ever produce a leaf name inside the spool.
 SESSION_ID="${SESSION_ID//[^A-Za-z0-9._-]/}"
-[ -n "$SESSION_ID" ] || SESSION_ID="unknown"
+# Without an id there's no telling sessions apart, and a shared fallback name
+# would have them overwrite one another, so report nothing.
+[ -n "$SESSION_ID" ] || exit 0
 FILE="$SPOOL/$SESSION_ID.json"
 
 if [ "$STATE" = "end" ]; then
@@ -77,13 +79,36 @@ put toolName "$(field tool_name)"
 put summary "$(field last_assistant_message)"
 put workspace "${CMUX_WORKSPACE_ID:-}"
 
+# The agent's own process, so the app can drop a session whose terminal was
+# closed without a SessionEnd: the nearest ancestor that isn't a shell. The
+# agent runs this hook through a shell, so $PPID alone is usually that shell.
+agent_pid() {
+    local pid="$PPID" comm
+    for _ in 1 2 3 4 5; do
+        [ -n "$pid" ] && [ "$pid" -gt 1 ] 2>/dev/null || return 1
+        comm="$(/bin/ps -o comm= -p "$pid" 2>/dev/null)" || return 1
+        case "${comm##*/}" in
+            sh|bash|zsh|dash|-sh|-bash|-zsh) pid="$(/bin/ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')" ;;
+            *) echo "$pid"; return 0 ;;
+        esac
+    done
+    return 1
+}
+if PID="$(agent_pid)"; then
+    /usr/bin/plutil -insert pid -integer "$PID" -- "$RECORD" 2>/dev/null
+fi
+
 # Land the file in one step. The app watches this directory and decodes whole
 # files, so it must never observe a half-written one — hence staging the temp
-# copy inside the spool, on the same filesystem, where mv is a rename.
-if /usr/bin/plutil -convert json -o "$FILE.tmp" -- "$RECORD" 2>/dev/null; then
-    mv -f "$FILE.tmp" "$FILE" 2>/dev/null
+# copy inside the spool, on the same filesystem, where mv is a rename. Each
+# write stages under its own name, so two hooks for one session can't write
+# into the same temp file. The name has no .json extension, so the app
+# ignores it while it is being written.
+STAGED="$(mktemp "$SPOOL/.$SESSION_ID.XXXXXX" 2>/dev/null)" || exit 0
+if /usr/bin/plutil -convert json -o "$STAGED" -- "$RECORD" 2>/dev/null; then
+    mv -f "$STAGED" "$FILE" 2>/dev/null
 else
-    rm -f "$FILE.tmp" 2>/dev/null
+    rm -f "$STAGED" 2>/dev/null
 fi
 
 exit 0

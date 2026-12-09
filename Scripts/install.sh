@@ -90,10 +90,22 @@ app_destination() {
 # A checkout of the source, rather than the copy inside an app bundle, with a
 # working Xcode to build it. `xcodebuild -version` fails when only the Command
 # Line Tools are installed, which can't build the project.
+#
+# A clone without a working Xcode stops here with the fix, rather than quietly
+# trying a release download the person running it never asked for.
 can_build_here() {
-    [ "$FORCE_DOWNLOAD" -eq 0 ] \
-        && [ -n "$CHECKOUT" ] && [ -f "$CHECKOUT/project.yml" ] \
-        && xcodebuild -version >/dev/null 2>&1
+    [ "$FORCE_DOWNLOAD" -eq 0 ] && [ -n "$CHECKOUT" ] && [ -f "$CHECKOUT/project.yml" ] || return 1
+    xcodebuild -version >/dev/null 2>&1 && return 0
+    if [ -d /Applications/Xcode.app ]; then
+        fail "Xcode is installed, but the command-line tools are pointed somewhere else
+    (Homebrew does this). Point them at Xcode, accept its license, and re-run:
+        sudo xcode-select -s /Applications/Xcode.app
+        sudo xcodebuild -license accept
+    Or install the latest release instead: Scripts/install.sh --download"
+    fi
+    fail "Building Companion needs Xcode. Install it from the App Store, open it
+    once so it can finish setting up, and re-run this. Or install the latest
+    release instead: Scripts/install.sh --download"
 }
 
 build_app() {
@@ -149,6 +161,7 @@ install_app() {
     else
         if [ -d "$app" ] && [ "$UPDATE_APP" -eq 0 ]; then
             note "$app is already installed — re-run with --update to replace it."
+            APP_PATH="$app"
             return 0
         fi
         download_app
@@ -243,9 +256,18 @@ register_claude_plugin() {
         note "claude not found on PATH — skipping the Claude Code plugin."
         return 0
     fi
-    claude plugin marketplace add "$(marketplace_source)" 2>&1 | sed 's/^/    /' || true
+    # Claude also refuses a marketplace name it already knows from another
+    # source, which is what moving from a clone to the installed app looks
+    # like. Same remedy as Codex below: drop the old entry, add this one.
+    if ! claude plugin marketplace add "$(marketplace_source)" >/dev/null 2>&1; then
+        claude plugin marketplace remove "$MARKETPLACE" >/dev/null 2>&1 || true
+        claude plugin marketplace add "$(marketplace_source)" 2>&1 | sed 's/^/    /' || true
+    fi
     claude plugin marketplace update "$MARKETPLACE" >/dev/null 2>&1 || true
     if claude plugin install "companion@$MARKETPLACE" 2>&1 | sed 's/^/    /'; then
+        # Installing a version Claude already has is a no-op, so bring an
+        # older one up to date explicitly.
+        claude plugin update "companion@$MARKETPLACE" >/dev/null 2>&1 || true
         note "Claude Code plugin installed."
         WIRED="$WIRED Claude"
     else

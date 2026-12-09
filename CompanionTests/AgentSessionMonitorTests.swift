@@ -187,4 +187,58 @@ struct AgentSessionMonitorTests {
         #expect(decoded.toolName == "Bash")
         #expect(decoded.summary == "Done.")
     }
+
+    // MARK: - Dead sessions
+
+    private func spool(_ files: [String: String]) throws -> URL {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("spool-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        for (name, json) in files {
+            try Data(json.utf8).write(to: directory.appendingPathComponent("\(name).json"))
+        }
+        return directory
+    }
+
+    private func remaining(in directory: URL) throws -> Set<String> {
+        Set(try FileManager.default.contentsOfDirectory(atPath: directory.path))
+    }
+
+    @MainActor
+    @Test func aSessionWhoseAgentHasExitedIsRemoved() throws {
+        let stamp = Int(now.timeIntervalSince1970)
+        let directory = try spool([
+            "closed": #"{"state":"waiting","label":"a","timestamp":\#(stamp),"pid":111}"#,
+            "running": #"{"state":"working","label":"b","timestamp":\#(stamp),"pid":222}"#,
+        ])
+        let monitor = AgentSessionMonitor(directory: directory, now: { now }, isAlive: { $0 == 222 })
+        monitor.refresh()
+        #expect(monitor.status == .working(count: 1), "a closed terminal kept the Pet waiting")
+        #expect(try remaining(in: directory) == ["running.json"])
+    }
+
+    @MainActor
+    @Test func anExpiredSessionIsRemoved() throws {
+        let old = Int(now.timeIntervalSince1970 - AgentSessionMonitor.sessionTimeToLive - 1)
+        let directory = try spool(["stale": #"{"state":"waiting","label":"a","timestamp":\#(old)}"#])
+        let monitor = AgentSessionMonitor(directory: directory, now: { now }, isAlive: { _ in true })
+        monitor.refresh()
+        #expect(monitor.status == .quiet)
+        #expect(try remaining(in: directory).isEmpty)
+    }
+
+    @MainActor
+    @Test func aSessionWithoutAPidIsKept() throws {
+        // Files from before the hook recorded a pid, or where it couldn't find
+        // one, expire by age alone.
+        let stamp = Int(now.timeIntervalSince1970)
+        let directory = try spool(["old-hook": #"{"state":"working","label":"a","timestamp":\#(stamp)}"#])
+        let monitor = AgentSessionMonitor(directory: directory, now: { now }, isAlive: { _ in false })
+        monitor.refresh()
+        #expect(monitor.status == .working(count: 1))
+    }
+
+    @Test func thisProcessIsAlive() {
+        #expect(AgentSessionMonitor.processIsAlive(getpid()))
+    }
 }

@@ -361,4 +361,23 @@ struct BehaviorEngineTests {
         #expect(Double(BehaviorEngine.ticksBetweenPleas.lowerBound) * tick == 5)
         #expect(Double(BehaviorEngine.ticksBetweenPleas.upperBound) * tick == 20)
     }
+
+    @Test func aPlayStartsThePleaCountdownOver() {
+        // A Pet about to plead when a Bubble arrives must not plead the moment
+        // the play ends: its "hi" would cut short the Bubble it played for.
+        // The countdown is random, so run enough Pets that one left over from
+        // before the play would show up.
+        for _ in 0..<20 {
+            let engine = BehaviorEngine()
+            engine.reflect(.quiet)
+            for _ in 0..<(BehaviorEngine.ticksBetweenPleas.lowerBound - 1) { engine.tick() }
+            engine.celebrate()
+            for _ in 0..<BehaviorEngine.playTicks { engine.tick() }
+            #expect(engine.behavior == .sleep)
+            for _ in 0..<(BehaviorEngine.ticksBetweenPleas.lowerBound - 1) {
+                engine.tick()
+                #expect(engine.behavior != .plead, "the Pet pleaded straight after its play")
+            }
+        }
+    }
 }

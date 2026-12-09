@@ -1,7 +1,7 @@
 {
   "name": "companion-codex",
   "description": "Reports Codex session activity (working, waiting, finished) to the Companion desktop pet.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Companion"
   }
