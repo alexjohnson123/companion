@@ -214,15 +214,21 @@ final class RoamingController {
             )
             pose.facingRight = walk.facingRight
             hop = walk.hop(atStep: stepCounter) * (zoomies ? 1.6 : 1)
+                * SpriteLibrary.canvasSize / Self.basePetSize
         } else {
             // Standing still, it faces whichever way the engine says — which
             // is how a play turns to and fro on the spot.
             pose.facingRight = engine.facingRight
         }
 
+        // The bounce is drawn inside the panel, not by moving it: moving the
+        // panel carried the shadow up with the dog and, at the top of the
+        // screen, lifted it into the menu bar.
+        pose.lift = hop
+
         // The window server does not early-return on an unchanged origin, so
         // a standing Pet would otherwise pay for a move eight times a second.
-        let origin = CGPoint(x: walk.position.x, y: walk.position.y + hop)
+        let origin = walk.position
         guard origin != lastPlacedOrigin else { return }
         panel.setFrameOrigin(origin)
         lastPlacedOrigin = origin

@@ -28,7 +28,8 @@ struct RoamingPetView: View {
                 behavior: engine.behavior,
                 frameIndex: engine.frameIndex,
                 facingRight: pose.facingRight,
-                side: state.petSide
+                side: state.petSide,
+                lift: pose.lift
             )
             if let badge = engine.behavior.badge {
                 Text(badge)
@@ -50,4 +51,7 @@ struct RoamingPetView: View {
 @Observable
 final class RoamingPose {
     var facingRight = true
+    /// The bounce of its step, in canvas points: drawn inside the panel
+    /// rather than by moving it, so the shadow stays on the ground.
+    var lift: CGFloat = 0
 }

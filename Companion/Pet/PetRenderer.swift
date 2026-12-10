@@ -10,13 +10,15 @@ enum PetRenderer {
         companion: Companion,
         behavior: Behavior,
         frameIndex: Int,
-        facingRight: Bool
+        facingRight: Bool,
+        lift: CGFloat = 0
     ) -> NSImage? {
         SpriteLibrary.frame(
             companion: companion,
             behavior: behavior,
             frameIndex: frameIndex,
-            facingRight: facingRight
+            facingRight: facingRight,
+            lift: lift
         )
     }
 }

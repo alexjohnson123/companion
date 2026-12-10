@@ -280,4 +280,34 @@ struct CompanionTests {
             }
         }
     }
+
+    /// The lowest row holding a semi-transparent pixel (the shadow) and the
+    /// lowest holding an opaque one (the dog), top-down, in a rendered frame.
+    private func lowestRows(_ image: NSImage) throws -> (shadow: Int, dog: Int) {
+        let tiff = try #require(image.tiffRepresentation)
+        let rep = try #require(NSBitmapImageRep(data: tiff))
+        var shadow = -1, dog = -1
+        for y in 0..<rep.pixelsHigh {
+            for x in 0..<rep.pixelsWide {
+                let alpha = try #require(rep.colorAt(x: x, y: y)).alphaComponent
+                if alpha > 0.99 { dog = y } else if alpha > 0.01 { shadow = y }
+            }
+        }
+        return (shadow, dog)
+    }
+
+    @Test func aLiftedDogLeavesItsShadowOnTheGround() throws {
+        var shadowed = 0
+        for companion in Companion.allCases {
+            let grounded = try #require(SpriteLibrary.frame(companion: companion, behavior: .wander, frameIndex: 0, facingRight: false))
+            let lifted = try #require(SpriteLibrary.frame(companion: companion, behavior: .wander, frameIndex: 0, facingRight: false, lift: 40))
+            let down = try lowestRows(grounded), up = try lowestRows(lifted)
+            // Rogue's art ships without the source sheet's shadow.
+            guard down.shadow >= 0 else { continue }
+            shadowed += 1
+            #expect(up.shadow == down.shadow, "\(companion)'s shadow rose with it")
+            #expect(up.dog < down.dog, "\(companion) didn't lift")
+        }
+        #expect(shadowed >= 3, "the drawn dogs lost their shadows")
+    }
 }
