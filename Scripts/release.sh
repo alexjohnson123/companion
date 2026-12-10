@@ -52,8 +52,11 @@ echo "==> $ZIP ($(du -h "$ZIP" | cut -f1))"
 
 # Prove the archive is not the thing that breaks the app on someone else's Mac.
 ditto -x -k --noqtn "$ZIP" "$OUT/verify"
+# `|| exit`, not `&& echo`: under set -e a failure on the left of && doesn't
+# stop the script, so a broken archive would still be published.
 codesign --verify --deep --strict "$OUT/verify/Companion.app" \
-    && echo "==> Signature verifies after archiving"
+    || { echo "The archived app's signature does not verify; not publishing it." >&2; exit 1; }
+echo "==> Signature verifies after archiving"
 
 # A second archive for people who are not going to read release notes: the app
 # with a double-clickable installer beside it, which copies it into place and
@@ -76,12 +79,14 @@ fi
 
 command -v gh >/dev/null 2>&1 || { echo "gh is required to publish" >&2; exit 1; }
 echo "==> Publishing $TAG to $REPO"
-gh release create "$TAG" "$ZIP" \
+gh release create "$TAG" "$ZIP" "$INSTALLER_ZIP" \
     --repo "$REPO" \
     --target main \
     --title "Companion $VERSION" \
-    --notes "Download \`Companion.zip\`, unzip, and drag \`Companion.app\` into Applications.
+    --notes "**Easiest:** download \`Companion-Installer.zip\`, unzip it, and double-click \`Install.command\`. It copies the app into Applications in a way macOS will open and starts it. If macOS won't run \`Install.command\` itself, right-click it and choose **Open**.
 
-macOS refuses the first launch — the app is signed ad-hoc rather than notarised — so approve it in **System Settings → Privacy & Security → Open Anyway**. Then click the Pet in your menu bar → **Preferences… → Set up agent hooks**, and restart Claude Code so the hooks load.
+**Or by hand:** download \`Companion.zip\`, unzip, and drag \`Companion.app\` into Applications. macOS refuses the first launch, because the app is signed ad-hoc rather than notarised, so approve it in **System Settings → Privacy & Security → Open Anyway**.
+
+Then click the Pet in your menu bar → **Preferences… → Set up agent hooks**, and restart Claude Code so the hooks load.
 
 Requires macOS 26 or later. Nothing is compiled on your machine."

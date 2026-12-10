@@ -33,12 +33,12 @@ struct DogPartyModelTests {
         let model = DogPartyModel()
         for _ in 0..<600 {
             model.update(by: 1.0 / 30)
-            for guest in model.guests {
-                #expect(abs(guest.offset) <= DogPartyModel.patchHalfWidth)
+            for motion in model.motions {
+                #expect(abs(motion.offset) <= DogPartyModel.patchHalfWidth)
             }
         }
         // Long enough to cross a patch, so every dog has turned at least once.
-        #expect(model.guests.allSatisfy { $0.offset != 0 })
+        #expect(model.motions.allSatisfy { $0.offset != 0 })
     }
 
     @Test func aDogThatIsntWalkingStaysPut() throws {
@@ -46,9 +46,9 @@ struct DogPartyModelTests {
         let dog = try #require(Companion.allCases.first)
         model.advance(dog)   // zoomies, still moving
         model.advance(dog)   // play
-        let before = try #require(model.guests.first?.offset)
+        let before = try #require(model.motions.first?.offset)
         model.update(by: 1)
-        #expect(model.guests.first?.offset == before)
+        #expect(model.motions.first?.offset == before)
     }
 
     @Test func aDogWithTheZoomiesOutrunsAWanderingOne() throws {
@@ -58,8 +58,24 @@ struct DogPartyModelTests {
         model.advance(dogs[0])   // zoomies
         // A tenth of a second: short enough that neither reaches a patch edge.
         model.update(by: 0.1)
-        let zoomer = try #require(model.guests.first { $0.companion == dogs[0] })
-        let walker = try #require(model.guests.first { $0.companion == dogs[1] })
-        #expect(abs(zoomer.offset) > 2 * abs(walker.offset))
+        let zoomer = try #require(model.motions.first)
+        let walker = model.motions[1]
+        #expect(abs(zoomer.offset) > 1.5 * abs(walker.offset))
+    }
+
+    @Test func aDogWithTheZoomiesDoesntFlickerBackAndForth() throws {
+        let model = DogPartyModel()
+        let dog = try #require(Companion.allCases.first)
+        model.advance(dog)   // zoomies
+        var turns = 0
+        var heading = try #require(model.motions.first?.heading)
+        // Ten seconds at 30 frames a second.
+        for _ in 0..<300 {
+            model.update(by: 1.0 / 30)
+            let now = try #require(model.motions.first?.heading)
+            if now != heading { turns += 1; heading = now }
+        }
+        #expect(turns <= 12, "a zooming dog turned \(turns) times in ten seconds")
+        #expect(turns >= 4, "a zooming dog barely moved")
     }
 }

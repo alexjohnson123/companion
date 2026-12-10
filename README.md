@@ -36,13 +36,15 @@ git pull
 Scripts/install.sh
 ```
 
+After an install or update, macOS asks for Accessibility access again the first time the pet moves to the Dock, because each build is a fresh ad-hoc signature (see "Persistent Accessibility" below). Allow it, or the pet's speech bubbles point at the edge of the screen instead of at the Dock icon.
+
 If `git clone` asks for a password, sign in with the GitHub CLI first (`brew install gh`, then `gh auth login`), or clone over SSH with `git@github.com:alexjohnson123/companion.git`.
 
 If the build fails, the installer shows the end of the log and saves the full log in `build/install/`. On a fresh Xcode the usual fix is `sudo xcodebuild -license accept` or `sudo xcodebuild -runFirstLaunch`.
 
 ### Without Xcode
 
-When the owner has published a release, `Scripts/install.sh --download` installs the prebuilt app instead of building it. It needs the GitHub CLI signed in to an account that can see the repository. The maintainer publishes one with `Scripts/release.sh --publish`.
+When the owner has published a release, `Scripts/install.sh --download` installs the prebuilt app instead of building it, and `Scripts/install.sh --update` replaces it with a newer release later. It needs the GitHub CLI signed in to an account that can see the repository. The maintainer publishes one with `Scripts/release.sh --publish`.
 
 ## Building for development
 

@@ -222,8 +222,12 @@ final class AgentSessionMonitor {
         workspaceTitle: (String?) -> String? = { CmuxWorkspaceTitle.title(forWorkspace: $0) },
         transcriptTitle: (String?) -> String? = { TranscriptTitle.title(atTranscriptPath: $0) }
     ) -> String {
+        // Only Claude's transcripts carry a topic title. Searching a Codex
+        // transcript for one reads the whole file, on the main actor, for
+        // nothing.
+        let isClaude = (session.agent ?? "Claude") == "Claude"
         let base = workspaceTitle(session.workspace)
-            ?? transcriptTitle(session.transcriptPath)
+            ?? (isClaude ? transcriptTitle(session.transcriptPath) : nil)
             ?? session.label
         guard let agent = session.agent, !agent.isEmpty, agent != "Claude" else { return base }
         return "\(base) (\(agent))"

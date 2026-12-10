@@ -1,19 +1,25 @@
 import Foundation
 import Observation
 
-/// One dog at the Dog Party: the animation it is showing, and where it is in
-/// its own patch of grass.
+/// One dog at the Dog Party and the animation it is showing: what its button
+/// says.
 struct PartyGuest: Identifiable, Equatable {
     let companion: Companion
     var behavior: Behavior = .wander
+
+    var id: Companion { companion }
+}
+
+/// Where a dog is in its own patch of grass. Kept apart from `PartyGuest` so
+/// the buttons, which read only the guests, don't redraw on every frame of
+/// movement.
+struct PartyMotion: Equatable {
     /// How far it has walked from the middle of its patch, in scene points.
     var offset: CGFloat = 0
     /// Which way it is walking: +1 right, -1 left.
     var heading: CGFloat
     /// Seconds into its current run of zoomies, which sets its pace.
     var zoomiesTime: TimeInterval = 0
-
-    var id: Companion { companion }
 }
 
 /// The Dog Party window's state: every Companion out in the field at once,
@@ -30,13 +36,19 @@ final class DogPartyModel {
     /// walk through one another.
     static let patchHalfWidth: CGFloat = 60
     static let walkSpeed: CGFloat = 70
+    /// Zoomies get more room, and only half the extra speed they have on the
+    /// screen: at full pace in a walking patch a dog turned round twice a
+    /// second, and the sprint read as a flicker.
+    static let zoomiesHalfWidth: CGFloat = 80
+    static func partyPace(_ screenPace: CGFloat) -> CGFloat { 1 + (screenPace - 1) / 2 }
 
     private(set) var guests: [PartyGuest]
+    /// Each guest's movement, in the same order as `guests`.
+    private(set) var motions: [PartyMotion]
 
     init() {
-        guests = Companion.allCases.enumerated().map { index, companion in
-            PartyGuest(companion: companion, heading: index.isMultiple(of: 2) ? 1 : -1)
-        }
+        guests = Companion.allCases.map { PartyGuest(companion: $0) }
+        motions = Companion.allCases.indices.map { PartyMotion(heading: $0.isMultiple(of: 2) ? 1 : -1) }
     }
 
     /// Moves a dog on to its next animation, wrapping back to the first.
@@ -44,7 +56,7 @@ final class DogPartyModel {
         guard let index = guests.firstIndex(where: { $0.companion == companion }) else { return }
         let current = Self.cycle.firstIndex(of: guests[index].behavior) ?? 0
         guests[index].behavior = Self.cycle[(current + 1) % Self.cycle.count]
-        guests[index].zoomiesTime = 0
+        motions[index].zoomiesTime = 0
     }
 
     /// Walks every walking dog on by `seconds`, turning at the edges of its
@@ -52,18 +64,20 @@ final class DogPartyModel {
     /// roaming the screen. A dog doing anything else stays where it stopped.
     func update(by seconds: TimeInterval) {
         for index in guests.indices where Self.walks(guests[index].behavior) {
-            var guest = guests[index]
+            var motion = motions[index]
             var pace: CGFloat = 1
-            if guest.behavior == .zoomies {
-                pace = RoamingWalk.zoomiesPace(atTick: Int(guest.zoomiesTime * 8))
-                guest.zoomiesTime += seconds
+            var halfWidth = Self.patchHalfWidth
+            if guests[index].behavior == .zoomies {
+                pace = Self.partyPace(RoamingWalk.zoomiesPace(atTick: Int(motion.zoomiesTime * BehaviorEngine.ticksPerSecond)))
+                halfWidth = Self.zoomiesHalfWidth
+                motion.zoomiesTime += seconds
             }
-            guest.offset += guest.heading * Self.walkSpeed * pace * CGFloat(seconds)
-            if abs(guest.offset) >= Self.patchHalfWidth {
-                guest.offset = guest.offset > 0 ? Self.patchHalfWidth : -Self.patchHalfWidth
-                guest.heading = -guest.heading
+            motion.offset += motion.heading * Self.walkSpeed * pace * CGFloat(seconds)
+            if abs(motion.offset) >= halfWidth {
+                motion.offset = motion.offset > 0 ? halfWidth : -halfWidth
+                motion.heading = -motion.heading
             }
-            guests[index] = guest
+            motions[index] = motion
         }
     }
 

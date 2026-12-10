@@ -10,6 +10,11 @@ import Observation
 final class BehaviorEngine {
     /// Seconds between ticks. One tick = one animation frame step (8 fps).
     nonisolated static let tickInterval: Duration = .milliseconds(125)
+    /// The same rate as ticks a second, for animations driven by a clock.
+    nonisolated static var ticksPerSecond: Double {
+        let (seconds, attoseconds) = tickInterval.components
+        return 1 / (Double(seconds) + Double(attoseconds) / 1e18)
+    }
 
     private(set) var behavior: Behavior = .sleep
     private(set) var frameIndex = 0

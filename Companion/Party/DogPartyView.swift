@@ -25,7 +25,7 @@ struct DogPartyView: View {
                 PartyScene.draw(in: &context, time: time)
                 PartyScene.drawButterflies(in: &context, time: time)
                 for (index, guest) in model.guests.enumerated() {
-                    PartyGuestDrawing.draw(guest, at: index, time: time, in: &context)
+                    PartyGuestDrawing.draw(guest, motion: model.motions[index], at: index, time: time, in: &context)
                 }
             }
             .onChange(of: timeline.date) { previous, now in
@@ -69,16 +69,16 @@ enum PartyGuestDrawing {
     static let firstPatch: CGFloat = 84
     static let patchSpacing: CGFloat = 200
 
-    static func draw(_ guest: PartyGuest, at index: Int, time: TimeInterval, in context: inout GraphicsContext) {
-        let left = firstPatch + CGFloat(index) * patchSpacing + guest.offset
+    static func draw(_ guest: PartyGuest, motion: PartyMotion, at index: Int, time: TimeInterval, in context: inout GraphicsContext) {
+        let left = firstPatch + CGFloat(index) * patchSpacing + motion.offset
         let centre = left + side / 2
         let ground = PartyScene.ground
         let image = SpriteLibrary.frame(
             companion: guest.companion,
             behavior: guest.behavior,
             // The engine's 8 fps tick, staggered so the dogs aren't in step.
-            frameIndex: Int(time * 8) + index * 3,
-            facingRight: facingRight(guest, at: index, time: time)
+            frameIndex: Int(time * BehaviorEngine.ticksPerSecond) + index * 3,
+            facingRight: facingRight(guest, motion: motion, at: index, time: time)
         )
         context.fill(
             Path(CGRect(x: centre - 52, y: ground + 22, width: 104, height: 10)),
@@ -109,8 +109,8 @@ enum PartyGuestDrawing {
 
     /// Walking dogs face where they're going, a playing dog turns to and fro
     /// like the Pet does, and the rest face the middle of the field.
-    static func facingRight(_ guest: PartyGuest, at index: Int, time: TimeInterval) -> Bool {
-        if DogPartyModel.walks(guest.behavior) { return guest.heading > 0 }
+    static func facingRight(_ guest: PartyGuest, motion: PartyMotion, at index: Int, time: TimeInterval) -> Bool {
+        if DogPartyModel.walks(guest.behavior) { return motion.heading > 0 }
         if guest.behavior == .play || guest.behavior == .hop { return Int(time / 0.75).isMultiple(of: 2) }
         return index < Companion.allCases.count / 2
     }

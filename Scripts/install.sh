@@ -3,7 +3,7 @@
 #
 #   Scripts/install.sh                 # app + hooks (builds it, from a clone with Xcode)
 #   Scripts/install.sh --download      # use the latest GitHub release instead of building
-#   Scripts/install.sh --update        # replace an installed release with the latest one
+#   Scripts/install.sh --update        # replace the installed app with the latest release
 #   Scripts/install.sh --hooks-only    # skip the app, just wire up the agents
 #
 # From a clone on a Mac with Xcode, it builds the app from that clone and
@@ -32,7 +32,9 @@ FORCE_DOWNLOAD=0
 for arg in "$@"; do
     case "$arg" in
         --hooks-only) HOOKS_ONLY=1 ;;
-        --update) UPDATE_APP=1 ;;
+        # A release update, so it never builds: from a clone, updating means
+        # pull and re-run, which rebuilds and replaces anyway.
+        --update) UPDATE_APP=1; FORCE_DOWNLOAD=1 ;;
         --download) FORCE_DOWNLOAD=1 ;;
         -h|--help) sed -n '2,18p' "${BASH_SOURCE[0]}" | cut -c3-; exit 0 ;;
         *) echo "Unknown option: $arg (try --help)"; exit 1 ;;
@@ -111,8 +113,11 @@ can_build_here() {
 build_app() {
     local out="$CHECKOUT/build/install"
     note "Building from $CHECKOUT with $(xcodebuild -version | head -1)."
-    note "This takes a minute or two the first time."
-    rm -rf "$out"
+    note "This takes a minute or two the first time, less after that."
+    # DerivedData is kept between runs so an update only recompiles what
+    # changed; the products and the log are cleared so a failed build can't
+    # leave an old app behind to be installed.
+    rm -rf "$out/Products" "$out/build.log"
     mkdir -p "$out"
     if ! xcodebuild build \
         -project "$CHECKOUT/Companion.xcodeproj" \
@@ -222,7 +227,9 @@ install_hook_script() {
     # The hook script swallows its own errors so it can never block an agent —
     # which also means a broken install is silent. Prove it writes, here, once.
     local probe="install-self-test"
-    printf '{"session_id":"%s","cwd":"%s"}' "$probe" "$PWD" \
+    # A fixed cwd: $PWD can hold quotes or backslashes that would break the
+    # hand-written JSON.
+    printf '{"session_id":"%s","cwd":"/tmp"}' "$probe" \
         | "$SUPPORT/rogue-event.sh" idle >/dev/null 2>&1
     if [ -f "$SUPPORT/sessions/$probe.json" ]; then
         rm -f "$SUPPORT/sessions/$probe.json"
@@ -347,6 +354,12 @@ step "Done"
 [ -n "$WIRED" ] && note "Reporting to the pet:$WIRED"
 [ -n "$UNWIRED" ] && note "NOT reporting to the pet:$UNWIRED — see the warnings above."
 note "The pet lives in the menu bar. Click it to move between the Dock and the screen."
+note "Restart any Claude Code sessions you have open: hooks load when a session starts."
+if [ -n "$APP_PATH" ]; then
+    # Each build is signed afresh, so macOS treats it as a new app.
+    note "If you keep the pet in the Dock, macOS will ask for Accessibility access again"
+    note "after each install or update. Bubbles point at the wrong place until you allow it."
+fi
 if command -v codex >/dev/null 2>&1; then
     note ""
     note "One manual step is left for Codex: it gates hook commands behind a trust"

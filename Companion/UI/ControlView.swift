@@ -26,14 +26,35 @@ struct ControlView: View {
 
 // MARK: - Hero
 
+/// The animated Pet in the hero card. Its own view so that only it reads the
+/// engine's frame: read from the card, the whole card (and the Accessibility
+/// check in it) redrew eight times a second.
+private struct HeroPortrait: View {
+    let state: AppState
+
+    var body: some View {
+        PetPortrait(
+            companion: state.companion,
+            behavior: state.engine.behavior,
+            frameIndex: state.engine.frameIndex,
+            facingRight: state.engine.facingRight,
+            side: 132
+        )
+    }
+}
+
+
 /// The Pet on show: what it's doing right now, and where it's doing it.
 private struct PetHeroCard: View {
     @Bindable var state: AppState
+    /// Bumped when the app comes back to the front, so the Accessibility
+    /// notice is checked again after a trip to System Settings.
+    @State private var activations = 0
 
     var body: some View {
         VStack(spacing: 14) {
             StatusPill(status: state.agents.status)
-            portrait
+            HeroPortrait(state: state)
             Text("\(state.companion.displayName) wanders while your agents work, stops when one needs you, and sleeps when everything is quiet.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -45,16 +66,9 @@ private struct PetHeroCard: View {
         .padding(20)
         .frame(maxWidth: .infinity)
         .cardChrome()
-    }
-
-    private var portrait: some View {
-        PetPortrait(
-            companion: state.companion,
-            behavior: state.engine.behavior,
-            frameIndex: state.engine.frameIndex,
-            facingRight: state.engine.facingRight,
-            side: 132
-        )
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            activations += 1
+        }
     }
 
     private var habitatPicker: some View {
@@ -69,9 +83,11 @@ private struct PetHeroCard: View {
 
     /// Without Accessibility access the Dock's icon positions are invisible to
     /// us, so Bubbles fall back to the middle of the screen instead of
-    /// pointing at the Pet. Re-checked whenever this window redraws.
+    /// pointing at the Pet. Re-checked when the card redraws, which includes
+    /// every time the app comes back to the front.
     @ViewBuilder
     private var accessibilityNotice: some View {
+        let _ = activations
         if state.habitat == .dock, !DockIconLocator.hasAccess {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Image(systemName: "exclamationmark.triangle.fill")

@@ -24,6 +24,10 @@ final class RoamingController {
     /// Ticks since the current run of zoomies began; 0 when not zooming.
     private var zoomiesTick = 0
     private var restoreTask: Task<Void, Never>?
+    /// Watches for display changes while the Pet is out. A resolution or Dock
+    /// change moves the screen's edges, and a Pet that isn't walking would
+    /// otherwise stay off the edge until it next set off.
+    private var screenObserver: (any NSObjectProtocol)?
 
     /// Puts `companion` on screen. With several Pets out at once, `slot` of
     /// `count` spaces them along the bottom of the screen and sends alternate
@@ -44,6 +48,18 @@ final class RoamingController {
         panel.setFrameOrigin(walk.position)
         lastPlacedOrigin = walk.position
         panel.orderFrontRegardless()
+        if screenObserver == nil {
+            screenObserver = NotificationCenter.default.addObserver(
+                forName: NSApplication.didChangeScreenParametersNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.resize(to: self.petSize)
+                }
+            }
+        }
     }
 
     /// The display the Pet walks onto. The user reaches this from the status
@@ -87,6 +103,10 @@ final class RoamingController {
         // the app's life. `show()` rebuilds lazily.
         restoreTask?.cancel()
         restoreTask = nil
+        if let screenObserver {
+            NotificationCenter.default.removeObserver(screenObserver)
+            self.screenObserver = nil
+        }
         panel?.orderOut(nil)
         panel = nil
     }
