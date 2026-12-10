@@ -14,7 +14,7 @@ enum Behavior: String, CaseIterable, Sendable {
     /// derived from the Status — it interrupts, then hands the Pet back.
     case play
     /// The play with a bounce in it: the same frames, the Pet hopping on the
-    /// spot as it bows. Only ever shown on request — from the Demo menu or the
+    /// spot as it bows. Only ever shown on request — from the Action menu or the
     /// Dog Party — never by the Agent Sessions.
     case hop
     /// "Please look at me": a sleeping Pet opens its eyes and looks up at you
@@ -29,7 +29,7 @@ enum Behavior: String, CaseIterable, Sendable {
     /// out of sleep, shown under the same Trick.
     case stretch
 
-    /// Named by what it shows, for the demo menu.
+    /// Named by what it shows, for the Action menu.
     var displayName: String {
         switch self {
         case .wander: "Wandering"

@@ -86,9 +86,9 @@ struct TrickTests {
         #expect(StatusItemController.treatsLine(7) == "7 treats today")
     }
 
-    @MainActor @Test func theDemoMenuLeavesSettlingOut() {
-        #expect(!StatusItemController.demoBehaviors.contains(.settle))
-        #expect(StatusItemController.demoBehaviors.count == Behavior.allCases.count - 1)
+    @MainActor @Test func theActionMenuLeavesSettlingOut() {
+        #expect(!StatusItemController.actionBehaviors.contains(.settle))
+        #expect(StatusItemController.actionBehaviors.count == Behavior.allCases.count - 1)
     }
 
     // MARK: - Pets

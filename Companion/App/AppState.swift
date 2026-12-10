@@ -216,7 +216,7 @@ final class AppState {
     }
 
     /// Shows a dream without waiting for one, putting the Pet to sleep first
-    /// if it is up. It stays asleep until the Demo menu lets it go.
+    /// if it is up. It stays asleep until the Action menu lets it go.
     func showSampleDream() {
         if engine.behavior != .sleep { engine.pin(.sleep) }
         engine.dreamNow()

@@ -30,7 +30,7 @@ Scripts/install.sh --hooks-only
 ## The loop
 
 Run the app, do something in a Claude Code session, watch the Dock icon. The
-menu bar item has a **Demo** submenu that pins each Behavior, which beats
+menu bar item has an **Action** submenu that pins each Behavior, which beats
 waiting for a real session to produce the state you're working on. **Show a
 Bubble** fires one on demand.
 
