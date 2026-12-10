@@ -105,6 +105,20 @@ class G:
                 if len(coat) >= 3 and '.' not in around:
                     self.px(x, y, coat[0])
 
+    def trim_bumps(self, y0, y1):
+        """Pull in a one-row bump on the dog's back end (its left edge).
+
+        Where two shapes meet at the rump, one row can stick out a pixel past
+        the rows above and below it, which reads as a nub on the outline.
+        """
+        def left(y):
+            return next((x for x in range(N) if self.get(x, y) != '.'), N)
+        for y in range(max(1, y0), min(N - 1, y1 + 1)):
+            x = left(y)
+            if x < left(y - 1) and x < left(y + 1) and x + 1 < N:
+                self.px(x, y, '.')
+                self.px(x + 1, y, 'D')
+
     def outline(self):
         add = []
         for y in range(N):
@@ -128,9 +142,11 @@ def leg(g, x, top, foot_x, foot_y, c='c'):
 
 
 def tail(g, bx, by, tip):
+    # Ends in a lit tip. An extra pixel beside the tip used to bulge it into
+    # a clump at the top of the tail.
     tx, ty = tip
     g.line(bx, by, tx, ty, 'c', 2)
-    g.px(tx, ty, 'l'); g.px(tx + 1, ty - 1, 'c')
+    g.px(tx, ty, 'l')
 
 
 def head(g, hx, hy, tongue=False):
@@ -180,6 +196,8 @@ def walk_pose(legs, bob=0, tail_tip=(3, 11), ear_swing=0, tongue=False):
     head(g, 21, by - 4, tongue)
     ear(g, 17, by - 6, 8, ear_swing)
     g.outline()
+    g.despeckle(0, 8)                                     # the rump, where the haunch meets the belly
+    g.trim_bumps(by - 1, by + 3)                          # and its curve below the tail
     return g
 
 
