@@ -281,33 +281,23 @@ struct CompanionTests {
         }
     }
 
-    /// The lowest row holding a semi-transparent pixel (the shadow) and the
-    /// lowest holding an opaque one (the dog), top-down, in a rendered frame.
-    private func lowestRows(_ image: NSImage) throws -> (shadow: Int, dog: Int) {
-        let tiff = try #require(image.tiffRepresentation)
-        let rep = try #require(NSBitmapImageRep(data: tiff))
-        var shadow = -1, dog = -1
-        for y in 0..<rep.pixelsHigh {
-            for x in 0..<rep.pixelsWide {
-                let alpha = try #require(rep.colorAt(x: x, y: y)).alphaComponent
-                if alpha > 0.99 { dog = y } else if alpha > 0.01 { shadow = y }
+    @Test func noDogCastsAShadow() throws {
+        // The ground shadows were taken out of the art: a lifted dog carried
+        // its shadow up with it. Every pixel is either the dog or empty.
+        for companion in Companion.allCases {
+            for behavior in Behavior.allCases {
+                for pose in 0..<max(companion.frameCount(for: behavior), 1) {
+                    let image = try #require(SpriteLibrary.frame(companion: companion, behavior: behavior, frameIndex: pose, facingRight: true))
+                    let tiff = try #require(image.tiffRepresentation)
+                    let rep = try #require(NSBitmapImageRep(data: tiff))
+                    for y in stride(from: 0, to: rep.pixelsHigh, by: 6) {
+                        for x in stride(from: 0, to: rep.pixelsWide, by: 6) {
+                            let alpha = try #require(rep.colorAt(x: x, y: y)).alphaComponent
+                            #expect(alpha < 0.01 || alpha > 0.99, "\(companion) \(behavior) \(pose) has a shadow at \(x),\(y)")
+                        }
+                    }
+                }
             }
         }
-        return (shadow, dog)
-    }
-
-    @Test func aLiftedDogLeavesItsShadowOnTheGround() throws {
-        var shadowed = 0
-        for companion in Companion.allCases {
-            let grounded = try #require(SpriteLibrary.frame(companion: companion, behavior: .wander, frameIndex: 0, facingRight: false))
-            let lifted = try #require(SpriteLibrary.frame(companion: companion, behavior: .wander, frameIndex: 0, facingRight: false, lift: 40))
-            let down = try lowestRows(grounded), up = try lowestRows(lifted)
-            // Rogue's art ships without the source sheet's shadow.
-            guard down.shadow >= 0 else { continue }
-            shadowed += 1
-            #expect(up.shadow == down.shadow, "\(companion)'s shadow rose with it")
-            #expect(up.dog < down.dog, "\(companion) didn't lift")
-        }
-        #expect(shadowed >= 3, "the drawn dogs lost their shadows")
     }
 }

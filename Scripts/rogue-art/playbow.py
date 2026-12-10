@@ -12,7 +12,7 @@ from recolor import read_png
 from markings import to_chars, apply, MARKS
 
 SOURCE = (0, 1)          # standing, all four feet down, facing right
-LEG_TOP = 20             # last body row; legs and shadow start below it
+LEG_TOP = 20             # last body row; the legs start below it
 CHEST = 19               # last row of the chest; the forelegs start below it
 RAMP = (10, 14)          # the drop ramps in across these columns
 TAIL = (0, 6, 0, 16)     # x0, x1, y0, y1 of the tail, wagged by a row
@@ -47,8 +47,6 @@ def bow(g, dip, wag):
             out[GROUND - 1][x] = 'D'               # top edge of the forearm
         out[GROUND][x] = 'D' if x in (x0, x1) else ('W' if x >= x1 - 2 else 'w')
         out[GROUND + 1][x] = 'D'
-        if out[GROUND + 2][x] == '.':
-            out[GROUND + 2][x] = '-'               # its shadow
     mend(out)
     if wag:
         x0, x1, y0, y1 = TAIL

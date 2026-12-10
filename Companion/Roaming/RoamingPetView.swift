@@ -52,6 +52,7 @@ struct RoamingPetView: View {
 final class RoamingPose {
     var facingRight = true
     /// The bounce of its step, in canvas points: drawn inside the panel
-    /// rather than by moving it, so the shadow stays on the ground.
+    /// rather than by moving it, so a dog at the top of the screen never
+    /// bounces into the menu bar.
     var lift: CGFloat = 0
 }

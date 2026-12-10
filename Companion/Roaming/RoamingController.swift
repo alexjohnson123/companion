@@ -255,8 +255,7 @@ final class RoamingController {
         }
 
         // The bounce is drawn inside the panel, not by moving it: moving the
-        // panel carried the shadow up with the dog and, at the top of the
-        // screen, lifted it into the menu bar.
+        // panel lifted a dog at the top of the screen into the menu bar.
         pose.lift = hop
 
         // The window server does not early-return on an unchanged origin, so

@@ -107,7 +107,7 @@ def walk_pose(legs, bob=0, tail_tip=(2, 22), tongue=False):
     leg(g, 6, by + 2, 6 + nrx, GY - nrl)
     tail(g, 4, by, (tail_tip[0], by + tail_tip[1]))
     head(g, 21, by - 4, tongue)
-    g.outline(); g.shadow(14, 10)
+    g.outline()
     return g
 
 
@@ -123,7 +123,7 @@ def sit(tail_tip, tongue=False):
     paint(g, 14, 15, 5, 3.4); paint(g, 8, 21, 3, 3)
     tail(g, 5, 25, tail_tip)
     head(g, 21, 10, tongue)
-    g.outline(); g.shadow(14, 10)
+    g.outline()
     return g
 
 
@@ -149,7 +149,7 @@ def sleep(rise=0, tail_tip=(3, 25), ear_up=False, zs=()):
         g.ell(17, 21, 2, 2.6, 's'); g.px(17, 20, 'c')          # ear lifts off the cheek
     else:
         g.ell(17, 23, 2, 3, 's')
-    g.outline(); g.shadow(14, 11)
+    g.outline()
     for x, y, size in zs:                                  # drawn after the outline so they stay open
         zed(g, x, y, size)
     return g
@@ -170,7 +170,7 @@ def bow(tail_tip, hip=0):
     paint(g, 12, 18 - hip, 5.5, 3.2)
     tail(g, 4, 16 - hip, tail_tip)
     head(g, 21, hy, True)
-    g.outline(); g.shadow(14, 11)
+    g.outline()
     return g
 
 
@@ -196,7 +196,7 @@ def png(path, g):
         row = []
         for x in range(N):
             c = g.g[y][x]
-            p = RGB['D'] + (102,) if c == '-' else (RGB[c] + (255,) if c in RGB else (0, 0, 0, 0))
+            p = RGB[c] + (255,) if c in RGB else (0, 0, 0, 0)
             row.extend([p] * SCALE)
         rows.extend([row] * SCALE)
     write_png(path, rows)

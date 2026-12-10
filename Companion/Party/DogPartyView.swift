@@ -60,8 +60,8 @@ struct DogPartyView: View {
     }
 }
 
-/// Draws one dog into the party scene: a shadow, the sprite frame for what
-/// it's doing, its name, and z's while it sleeps.
+/// Draws one dog into the party scene: the sprite frame for what it's doing,
+/// its name, and z's while it sleeps.
 @MainActor
 enum PartyGuestDrawing {
     /// The dogs draw at 192 scene points, four patches 200 apart.
@@ -79,10 +79,6 @@ enum PartyGuestDrawing {
             // The engine's 8 fps tick, staggered so the dogs aren't in step.
             frameIndex: Int(time * BehaviorEngine.ticksPerSecond) + index * 3,
             facingRight: facingRight(guest, motion: motion, at: index, time: time)
-        )
-        context.fill(
-            Path(CGRect(x: centre - 52, y: ground + 22, width: 104, height: 10)),
-            with: .color(.black.opacity(0.22))
         )
         if let image {
             context.draw(

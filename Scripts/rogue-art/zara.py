@@ -77,11 +77,6 @@ class G:
         for x, y in add:
             self.px(x, y, 'D')
 
-    def shadow(self, cx, rx, y=GY + 2):
-        for x in range(cx - rx, cx + rx + 1):
-            if self.get(x, y) == '.':
-                self.px(x, y, '-')
-
     def ring(self, cx, cy, rx, ry):
         """Outline a part where it overlaps the body, so the two stay separate."""
         self.ell(cx, cy, rx + 1, ry + 1, 'D')
@@ -145,7 +140,7 @@ def walk_pose(legs, bob=0, tail_tip=(3, 11), ear_swing=0, tongue=False):
     tail(g, 5, by - 2, tail_tip)
     head(g, 21, by - 4, tongue)
     ear(g, 17, by - 6, 8, ear_swing)
-    g.outline(); g.shadow(14, 11)
+    g.outline()
     return g
 
 
@@ -163,7 +158,7 @@ def sit(tail_tip):
     tail(g, 4, 23, tail_tip)
     head(g, 22, 15)
     ear(g, 18, 12, 8)
-    g.outline(); g.shadow(14, 12)
+    g.outline()
     return g
 
 
@@ -186,7 +181,7 @@ def bow(tail_tip, hip=0, ear_swing=0):
     tail(g, 4, 17 - hip, tail_tip)
     head(g, 22, hy, True)
     ear(g, 18, hy - 2, 7, ear_swing)
-    g.outline(); g.shadow(14, 12)
+    g.outline()
     return g
 
 
@@ -203,7 +198,7 @@ def sleep():
     g.rect(22, 20, 23, 20, 'K')
     g.ell(18, 23, 2.4, 3.4, 'e')                          # ear flopped down over the cheek
     g.px(18, 22, 'f'); g.px(19, 24, 'f')
-    g.outline(); g.shadow(14, 12)
+    g.outline()
     return g
 
 
@@ -232,7 +227,7 @@ def front(tilt=0, brow_up=False, tongue=False, glance=0):
     g.rect(hx - 1, 18, hx + 1, 18, 's')                   # shaded neck under the chin
     if tongue:
         g.rect(hx, 17, hx, 18, 'P')
-    g.outline(); g.shadow(16, 8)
+    g.outline()
     return g
 
 
@@ -260,7 +255,7 @@ def png(path, g):
         row = []
         for x in range(N):
             c = g.g[y][x]
-            p = RGB['D'] + (102,) if c == '-' else (RGB[c] + (255,) if c in RGB else (0, 0, 0, 0))
+            p = RGB[c] + (255,) if c in RGB else (0, 0, 0, 0)
             row.extend([p] * SCALE)
         rows.extend([row] * SCALE)
     write_png(path, rows)
@@ -300,7 +295,7 @@ def sheet(path, zoom=10, cols=4):
                 c = g.g[y][x]
                 if c == '.':
                     continue
-                col = tuple((RGB['D'][i] * 102 + BG[i] * 153) // 255 for i in range(3)) if c == '-' else RGB[c]
+                col = RGB[c]
                 for dy in range(zoom):
                     for dx in range(zoom):
                         px[oy + y * zoom + dy][ox + x * zoom + dx] = col + (255,)

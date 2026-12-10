@@ -7,7 +7,7 @@ struct PetPortrait: View {
     let frameIndex: Int
     let facingRight: Bool
     let side: CGFloat
-    /// How far the dog is off the ground, in canvas points; its shadow stays.
+    /// How far the dog is off the ground, in canvas points.
     var lift: CGFloat = 0
 
     var body: some View {
