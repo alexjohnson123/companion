@@ -5,18 +5,18 @@ import Foundation
 enum Companion: String, CaseIterable, Codable, Sendable {
     /// Rogue is a dog — a real one, and the one this project is named after.
     /// His frames are a recolour of an open-source staffy sprite sheet with his
-    /// own markings painted on; `Scripts/rogue-art/` regenerates them.
+    /// own markings painted on; `Scripts/dog-art/` regenerates them.
     case rogue
     /// Zara, a long-haired chocolate dachshund. Drawn from scratch at 32px
-    /// from a small CC0 dachshund's proportions; `Scripts/rogue-art/zara.py`
+    /// from a small CC0 dachshund's proportions; `Scripts/dog-art/zara.py`
     /// regenerates the frames.
     case zara
     /// Bean, a fawn short-coated mutt with a black muzzle and mismatched rose
-    /// ears. Drawn from scratch at 32px like Zara; `Scripts/rogue-art/bean.py`
+    /// ears. Drawn from scratch at 32px like Zara; `Scripts/dog-art/bean.py`
     /// regenerates the frames.
     case bean
     /// Yeti, a blue heeler: blue-grey speckled coat, black saddle and ears, white-tipped
-    /// brush tail. Drawn from scratch at 32px; `Scripts/rogue-art/yeti.py` regenerates the frames.
+    /// brush tail. Drawn from scratch at 32px; `Scripts/dog-art/yeti.py` regenerates the frames.
     case yeti
 
     var displayName: String {
@@ -28,31 +28,16 @@ enum Companion: String, CaseIterable, Codable, Sendable {
         }
     }
 
-    /// Frames this Companion ships art for, before any borrowing.
+    /// Frames this Companion ships art for, before any borrowing. Read from
+    /// the manifest the art pipeline writes, so nothing here is per-dog.
+    ///
+    /// What the standard set looks like: four walk frames, two each to sit
+    /// and plead, and three for the play bow. Sleep is one frame, which
+    /// `SpriteLibrary` breathes, or four of its own. Zoomies art is
+    /// optional (a dog without it gallops on its walk), and the hop never
+    /// has any: it is the play, bounced.
     private func ownFrameCount(for behavior: Behavior) -> Int {
-        switch behavior {
-        // Four beats, but frames 0 and 2 draw the same pose: the source
-        // sheet separates them only by its ground shadow, which we don't
-        // ship. The walk still reads — it passes through that pose twice
-        // per cycle — and keeping four holds the artist's rhythm.
-        case .wander: return 4
-        // Only Rogue has zoomies art of his own so far: his sheet's
-        // head-down running row. The others borrow their walk, sped up.
-        case .zoomies: return self == .rogue ? 3 : 0
-        case .sit: return 2
-        case .play: return 3
-        // Hop has no art of its own: it is the play, bounced by SpriteLibrary.
-        case .hop: return 0
-        case .plead: return 2
-        // The sheet's two lying poses differ by two pixels, which reads as
-        // frozen. One frame instead, so `SpriteLibrary` breathes it — a
-        // sink of the whole sprite is far more legible than that.
-        //
-        // Bean and Yeti are the exception: their sleep is four frames of its own — a
-        // breath, an ear flick, a tail thump and floating z's — so the
-        // library's one-frame breathing doesn't apply to them.
-        case .sleep: return (self == .bean || self == .yeti) ? 4 : 1
-        }
+        SpriteManifest.bundled.frames(for: self, behavior).count
     }
 
     /// Frames actually available, after a Behavior with no art of its own

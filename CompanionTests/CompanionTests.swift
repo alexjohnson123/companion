@@ -40,48 +40,75 @@ struct CompanionTests {
         }
     }
 
-    @Test func zaraShipsItsOwnBundledFrames() throws {
-        // Zoomies art is Rogue's alone so far; the others borrow their walk.
-        for behavior in Behavior.allCases where behavior != .zoomies {
-            let own = Companion.zara.frameCount(for: behavior)
-            #expect(own == Companion.rogue.frameCount(for: behavior), "\(behavior) should mirror the sheet Rogue uses")
-            for index in 0..<own {
-                _ = try #require(
-                    frame(.zara, behavior, frameIndex: index * Companion.ticksPerFrame(for: behavior)),
-                    "zara \(behavior) frame \(index) is missing from the bundle"
-                )
+    // MARK: - The standard every Companion meets
+    //
+    // These run over every case, so a new dog is checked by adding it to the
+    // enum. They mirror the contract `Scripts/dog-art/kit.py` enforces on
+    // export, from the app's side of the bundle.
+
+    @Test func everyCompanionShipsTheStandardSetOfFrames() {
+        let manifest = SpriteManifest.bundled
+        for companion in Companion.allCases {
+            #expect(manifest.frames(for: companion, .wander).count == 4, "\(companion) walk")
+            #expect(manifest.frames(for: companion, .sit).count == 2, "\(companion) sit")
+            #expect(manifest.frames(for: companion, .play).count == 3, "\(companion) play")
+            #expect(manifest.frames(for: companion, .plead).count == 2, "\(companion) plead")
+            // One frame, which the library breathes, or four of its own.
+            #expect([1, 4].contains(manifest.frames(for: companion, .sleep).count), "\(companion) sleep")
+            // Optional: a dog without its own gallops on its walk.
+            #expect([0, 3].contains(manifest.frames(for: companion, .zoomies).count), "\(companion) zoomies")
+            #expect(manifest.frames(for: companion, .hop).isEmpty, "the hop is the play, bounced")
+        }
+    }
+
+    @Test func everyCompanionStandsOnTheSameGround() throws {
+        // Props land beside a dog on one floor, and a Pet must not sink or
+        // float when it changes Behavior. A run is the exception: it has air
+        // under it.
+        let manifest = SpriteManifest.bundled
+        for companion in Companion.allCases {
+            for behavior in Behavior.allCases where behavior != .zoomies {
+                let count = manifest.frames(for: companion, behavior).count
+                guard count > 0 else { continue }
+                var lowest = 0
+                for index in 0..<count {
+                    let art = try bitmap(named: companion.resourceName(for: behavior, index: index))
+                    let scale = art.pixelsHigh / manifest.grid
+                    for row in stride(from: manifest.grid - 1, through: 0, by: -1) {
+                        let y = row * scale + scale / 2
+                        let filled = (0..<manifest.grid).contains { (art.colorAt(x: $0 * scale + scale / 2, y: y)?.alphaComponent ?? 0) > 0.5 }
+                        if filled {
+                            lowest = max(lowest, row)
+                            break
+                        }
+                    }
+                }
+                #expect(lowest == manifest.ground, "\(companion) \(behavior) rests on row \(lowest), not the ground")
             }
         }
     }
 
-    @Test func beanShipsItsOwnBundledFrames() throws {
-        // Zoomies art is Rogue's alone so far; the others borrow their walk.
-        for behavior in Behavior.allCases where behavior != .zoomies {
-            let own = Companion.bean.frameCount(for: behavior)
-            let expected = behavior == .sleep ? 4 : Companion.rogue.frameCount(for: behavior)   // Bean animates her sleep
-            #expect(own == expected, "\(behavior) frame count")
-            for index in 0..<own {
-                _ = try #require(
-                    frame(.bean, behavior, frameIndex: index * Companion.ticksPerFrame(for: behavior)),
-                    "bean \(behavior) frame \(index) is missing from the bundle"
-                )
+    @Test func everyAnchorSitsOnTheDog() throws {
+        // A stale manifest would hang a ball in mid-air beside the Pet.
+        let manifest = SpriteManifest.bundled
+        for companion in Companion.allCases {
+            for behavior in Behavior.allCases {
+                for (index, anchors) in manifest.frames(for: companion, behavior).enumerated() {
+                    let art = try bitmap(named: companion.resourceName(for: behavior, index: index))
+                    let scale = art.pixelsHigh / manifest.grid
+                    for (name, point) in [("nose", anchors.nose), ("crown", anchors.crown)] {
+                        let alpha = art.colorAt(x: point.x * scale + scale / 2, y: point.y * scale + scale / 2)?.alphaComponent ?? 0
+                        #expect(alpha > 0.5, "\(companion) \(behavior) \(index): the \(name) is off the dog")
+                    }
+                }
             }
         }
     }
 
-    @Test func yetiShipsItsOwnBundledFrames() throws {
-        // Zoomies art is Rogue's alone so far; the others borrow their walk.
-        for behavior in Behavior.allCases where behavior != .zoomies {
-            let own = Companion.yeti.frameCount(for: behavior)
-            let expected = behavior == .sleep ? 4 : Companion.rogue.frameCount(for: behavior)   // Yeti animates her sleep
-            #expect(own == expected, "\(behavior) frame count")
-            for index in 0..<own {
-                _ = try #require(
-                    frame(.yeti, behavior, frameIndex: index * Companion.ticksPerFrame(for: behavior)),
-                    "yeti \(behavior) frame \(index) is missing from the bundle"
-                )
-            }
-        }
+    private func bitmap(named name: String) throws -> NSBitmapImageRep {
+        let image = try #require(Bundle(for: BehaviorEngine.self).image(forResource: name), "missing \(name).png")
+        let cgImage = try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        return NSBitmapImageRep(cgImage: cgImage)
     }
 
     @Test func spriteFramesAdvanceThenLoopWithinABehavior() throws {

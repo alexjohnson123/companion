@@ -52,7 +52,7 @@ breaks.
 ### Change Rogue's markings
 
 Rogue's frames are a recolour of an open-source staffy sprite sheet, not
-hand-drawn. `Scripts/rogue-art/` holds the pipeline:
+hand-drawn. `Scripts/dog-art/` holds the pipeline:
 
 - `recolor.py` maps the sheet's greys onto his coat by luminance, so all 44
   anti-aliased variants come along and shading stays monotonic.
@@ -64,23 +64,18 @@ Two rules the specs have to respect: the crown stops **above** the eyes, or
 they vanish into it and the face goes blank; and the saddle stops short of the
 shoulder and the belly, or he comes out mostly black.
 
-Re-run the export with `cd Scripts/rogue-art && python3 markings.py`, and rebuild. `python3 markings.py check` renders each marked frame beside its plain one first, if you want to look before exporting. Nothing is drawn by hand, so a marking tweak is an edit and a re-run.
+Re-run the export with `cd Scripts/dog-art && python3 export.py rogue`, and rebuild. `python3 markings.py check` renders each marked frame beside its plain one first, if you want to look before exporting. Nothing is drawn by hand, so a marking tweak is an edit and a re-run.
 
-### Add a sprite-sheet Companion
+### Add a dog
 
-Sprite-sheet pets need art and one enum case. No rendering code.
+Every dog is the same three things to the pipeline: a `NAME`, a palette `RGB` and `FRAMES`, a dict from Behavior name to a list of 32×32 character grids. `Scripts/dog-art/kit.py` holds what they share: the grid the drawn dogs are painted on, the PNG export, and the contract every dog is checked against on export.
 
-1. Export square PNGs, one per frame. The bundled set is 384×384, drawn into a
-   384pt canvas — any square size works.
-2. Drop them in `Companion/Resources/Pets/`, named
-   **`<companion>-<behavior>-<index>.png`**, zero-indexed — e.g.
-   `tumblr-wander-0.png`. You need `wander`, `sit` and `sleep`; `play` and
-   `plead` borrow other frames automatically (see `artBehavior(for:)`).
-3. Add a case to `Companion` with its `displayName`, leave `pixelArt` nil for
-   it, and say in `frameCount(for:)` how many frames each Behavior has.
-4. Run the tests. `everySpriteCompanionShipsEveryFrameItPromises` names any
-   frame you declared but didn't draw, and `everyBehaviorAnimatesForEveryCompanion`
-   catches a Behavior that came out frozen.
+1. Write `Scripts/dog-art/<name>.py`. For a drawn dog, copy `bean.py` and change the palette and the drawing functions. For a dog cut from a sprite sheet, see `rogue.py`.
+2. Meet the standard set: `wander` × 4, `sit` × 2, `play` × 3, `plead` × 2, and `sleep` × 1 or × 4. `zoomies` × 3 is optional; without it the dog gallops on its walk. Art faces right, stays off the canvas edge, and stands on row 27.
+3. Add the name to `DOGS` in `export.py` and run `cd Scripts/dog-art && python3 export.py`. It writes the frames to `Companion/Resources/Pets/` as `<name>-<behavior>-<index>.png` and records the dog in `pets.json`, the manifest the app reads frame counts and anchors from. `python3 export.py sheets <dir>` draws a contact sheet of each dog to look over first.
+4. Add a case to the `Companion` enum with its `displayName`, and run `xcodegen generate`.
+
+That is all the app needs. Frame counts, borrowing, anchors for props and the Preferences list all follow from the manifest and the enum. The tests under "The standard every Companion meets" in `CompanionTests.swift` run over every case, so they check the new dog without being edited.
 
 ### Change how the pet behaves
 

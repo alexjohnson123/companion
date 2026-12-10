@@ -8,7 +8,7 @@ something or finishes.
 
 The default pet is **Rogue**. His frames are a recolour of an open-source
 staffy sprite sheet with his own markings — black crown over both ears, white
-blaze, saddle across the back — painted on. `Scripts/rogue-art/` regenerates
+blaze, saddle across the back — painted on. `Scripts/dog-art/` regenerates
 them from the original sheet, so a marking tweak is an edit and a re-run rather
 than a redraw.
 

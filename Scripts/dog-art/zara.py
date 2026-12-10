@@ -13,12 +13,9 @@ tongue, so everything here stays inside x 2..30 and y 3..28.
 Everything faces right, like every other bundled Companion; SpriteLibrary
 mirrors for the other direction.
 """
-import os, sys
-from recolor import write_png
+from kit import G, N, SCALE, GY, WALK, main
 
-N = 32
-SCALE = 12
-GY = 26                          # paws rest on this row
+NAME = 'zara'
 RGB = {
     'D': (0x25, 0x14, 0x0D),   # outline
     'c': (0x74, 0x44, 0x2A),   # coat
@@ -33,106 +30,6 @@ RGB = {
     'h': (0xFF, 0xF4, 0xE0),   # eye shine
     'P': (0xE8, 0x80, 0x90),   # tongue
 }
-
-
-class G:
-    def __init__(self):
-        self.g = [['.'] * N for _ in range(N)]
-
-    def get(self, x, y):
-        return self.g[y][x] if 0 <= x < N and 0 <= y < N else '.'
-
-    def px(self, x, y, c):
-        if 0 <= x < N and 0 <= y < N:
-            self.g[y][x] = c
-
-    def rect(self, x0, y0, x1, y1, c):
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1):
-                self.px(x, y, c)
-
-    def ell(self, cx, cy, rx, ry, c):
-        for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
-            for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
-                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
-                    self.px(x, y, c)
-
-    def line(self, x0, y0, x1, y1, c, w=1):
-        n = max(abs(x1 - x0), abs(y1 - y0), 1)
-        for i in range(n + 1):
-            x = round(x0 + (x1 - x0) * i / n)
-            y = round(y0 + (y1 - y0) * i / n)
-            for dy in range(w):
-                for dx in range(w):
-                    self.px(x + dx, y + dy, c)
-
-    def seal(self, x0, x1):
-        """Close one-pixel gaps in the outline between columns x0 and x1.
-
-        Where a thin tail meets the body, the outline can leave a single empty
-        pixel with outline on both sides, which reads as a stray pixel stuck to
-        the dog. Each such gap, with the dog above or below it, becomes outline.
-        """
-        def solid(c):
-            return c != '.'
-        changed = True
-        while changed:
-            changed = False
-            for y in range(1, N - 1):
-                for x in range(max(1, x0), min(N - 1, x1 + 1)):
-                    if self.get(x, y) == '.' and solid(self.get(x - 1, y)) and solid(self.get(x + 1, y)) \
-                            and (solid(self.get(x, y - 1)) or solid(self.get(x, y + 1))):
-                        # A hole with coat all round is inside the dog, so it
-                        # takes the coat; only a gap at the edge is outline.
-                        around = [self.get(x, y - 1), self.get(x, y + 1), self.get(x - 1, y), self.get(x + 1, y)]
-                        inside = all(c not in '.D' for c in around)
-                        self.px(x, y, self.get(x - 1, y) if inside else 'D')
-                        changed = True
-
-    def despeckle(self, x0, x1):
-        """Turn outline pixels stranded inside the coat back into coat.
-
-        The outline marks every empty pixel beside the dog, including a hole
-        left inside it where shapes overlap, and that hole comes out as a
-        black speck. One with coat on three or more sides is inside the dog.
-        """
-        for y in range(1, N - 1):
-            for x in range(max(1, x0), min(N - 1, x1 + 1)):
-                if self.get(x, y) != 'D':
-                    continue
-                around = [self.get(x - 1, y), self.get(x + 1, y), self.get(x, y - 1), self.get(x, y + 1)]
-                coat = [c for c in around if c not in '.D']
-                if len(coat) >= 3 and '.' not in around:
-                    self.px(x, y, coat[0])
-
-    def trim_bumps(self, y0, y1):
-        """Pull in a one-row bump on the dog's back end (its left edge).
-
-        Where two shapes meet at the rump, one row can stick out a pixel past
-        the rows above and below it, which reads as a nub on the outline.
-        """
-        def left(y):
-            return next((x for x in range(N) if self.get(x, y) != '.'), N)
-        for y in range(max(1, y0), min(N - 1, y1 + 1)):
-            x = left(y)
-            if x < left(y - 1) and x < left(y + 1) and x + 1 < N:
-                self.px(x, y, '.')
-                self.px(x + 1, y, 'D')
-
-    def outline(self):
-        add = []
-        for y in range(N):
-            for x in range(N):
-                if self.g[y][x] != '.':
-                    continue
-                if any(self.get(x + dx, y + dy) not in '.-' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    add.append((x, y))
-        for x, y in add:
-            self.px(x, y, 'D')
-
-    def ring(self, cx, cy, rx, ry):
-        """Outline a part where it overlaps the body, so the two stay separate."""
-        self.ell(cx, cy, rx + 1, ry + 1, 'D')
 
 
 def leg(g, x, top, foot_x, foot_y, c='c'):
@@ -291,12 +188,6 @@ def front(tilt=0, brow_up=False, tongue=False, glance=0):
     return g
 
 
-WALK = [
-    [(2, 0), (-2, 0), (-2, 0), (2, 0)],
-    [(1, 1), (-1, 0), (-1, 0), (1, 1)],
-    [(-2, 0), (2, 0), (2, 0), (-2, 0)],
-    [(-1, 0), (1, 1), (1, 1), (-1, 0)],
-]
 WAG = [(3, 10), (5, 9), (3, 11), (2, 12)]        # plume tip: up, over, up, out
 FRAMES = {
     'wander': [walk_pose(l, bob=(1 if i % 2 else 0), tail_tip=WAG[i]) for i, l in enumerate(WALK)],
@@ -309,62 +200,5 @@ FRAMES = {
 }
 
 
-def png(path, g):
-    rows = []
-    for y in range(N):
-        row = []
-        for x in range(N):
-            c = g.g[y][x]
-            p = RGB[c] + (255,) if c in RGB else (0, 0, 0, 0)
-            row.extend([p] * SCALE)
-        rows.extend([row] * SCALE)
-    write_png(path, rows)
-
-
-def export(out_dir):
-    for f in os.listdir(out_dir):
-        if f.startswith('zara-'):
-            os.remove(os.path.join(out_dir, f))
-    for beh, frames in FRAMES.items():
-        for i, g in enumerate(frames):
-            png(f"{out_dir}/zara-{beh}-{i}.png", g)
-    print("exported", sum(len(v) for v in FRAMES.values()), "frames to", out_dir)
-
-
-def check_bounds():
-    """Fail if any drawn pixel touches the canvas edge, which clips tails and tongues."""
-    for beh, frames in FRAMES.items():
-        for i, g in enumerate(frames):
-            for y in range(N):
-                for x in range(N):
-                    if g.g[y][x] != '.' and (x in (0, N - 1) or y in (0, N - 1)):
-                        raise SystemExit(f"{beh}-{i}: pixel on the canvas edge at {x},{y}")
-
-
-def sheet(path, zoom=10, cols=4):
-    """Every frame on one sheet, for eyeballing."""
-    cells = [g for v in FRAMES.values() for g in v]
-    rows_n = (len(cells) + cols - 1) // cols
-    BG = (236, 232, 224)
-    W, H = cols * N * zoom, rows_n * N * zoom
-    px = [[BG + (255,)] * W for _ in range(H)]
-    for k, g in enumerate(cells):
-        ox, oy = (k % cols) * N * zoom, (k // cols) * N * zoom
-        for y in range(N):
-            for x in range(N):
-                c = g.g[y][x]
-                if c == '.':
-                    continue
-                col = RGB[c]
-                for dy in range(zoom):
-                    for dx in range(zoom):
-                        px[oy + y * zoom + dy][ox + x * zoom + dx] = col + (255,)
-    write_png(path, px)
-
-
 if __name__ == '__main__':
-    check_bounds()
-    if len(sys.argv) > 1 and sys.argv[1] == 'sheet':
-        sheet(sys.argv[2])
-    else:
-        export(sys.argv[1] if len(sys.argv) > 1 else '../../Companion/Resources/Pets')
+    main(NAME, FRAMES, RGB)

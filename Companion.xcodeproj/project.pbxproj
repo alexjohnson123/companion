@@ -16,6 +16,7 @@
 		10D60D81F1014A539BF89175 /* zara-wander-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 1AECEAFD795B2A7584E6BDDA /* zara-wander-2.png */; };
 		14A1E64D880274F842CFB69A /* yeti-sleep-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 8E900C3983AA2D3782527B36 /* yeti-sleep-1.png */; };
 		1912D4188293454EF6F863D6 /* yeti-wander-3.png in Resources */ = {isa = PBXBuildFile; fileRef = 7777918BB4EE2703D30045BE /* yeti-wander-3.png */; };
+		1BA6B5B27200BB9887583D7D /* SpriteManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CACEDD83E308B047549B658 /* SpriteManifest.swift */; };
 		1CFF929685082E2133EA6CB0 /* OverlayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 802026FDAA5BF02BF8078A97 /* OverlayPanel.swift */; };
 		1D7FB689D71FD056BF8AA8B3 /* DogPartyWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0FC02E566D46E788F9EBD6 /* DogPartyWindowController.swift */; };
 		21913E96B206344BA2709ACB /* AgentSessionMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0357A395C6DC10F733908DFF /* AgentSessionMonitorTests.swift */; };
@@ -24,6 +25,7 @@
 		24AD3FC371CD334C45657B28 /* zara-wander-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 6B4265963F7F4E8F65C30B37 /* zara-wander-1.png */; };
 		253934631894E17A28532CAB /* rogue-plead-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 4026EA1882C21DBB74873AC4 /* rogue-plead-1.png */; };
 		27B43D4DBBB9DA6DEEA8DF81 /* RoamingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8F390CD50BCED86D2B5F284 /* RoamingController.swift */; };
+		2D9BCA55474127BF83328503 /* pets.json in Resources */ = {isa = PBXBuildFile; fileRef = 90869F55C0D9E41D72D6913B /* pets.json */; };
 		2EA06A9BA4068CD21F46BD85 /* bean-wander-2.png in Resources */ = {isa = PBXBuildFile; fileRef = D8EA6DE0B3CA857C9B4608F8 /* bean-wander-2.png */; };
 		303D26C2CD9CD94EEC0F36A1 /* PartyScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9215B43FEE589AF93B5D4A0D /* PartyScene.swift */; };
 		30C205DA3913709E441FC088 /* bean-sleep-3.png in Resources */ = {isa = PBXBuildFile; fileRef = 5491D46B7AB67D19DF031913 /* bean-sleep-3.png */; };
@@ -157,6 +159,7 @@
 		5AE5D0764B2F9F4ACB67905B /* rogue-zoomies-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-zoomies-2.png"; sourceTree = "<group>"; };
 		5B5BD1E126A1C58F47920575 /* rogue-play-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-play-0.png"; sourceTree = "<group>"; };
 		5BB3BF9CCE1CA3B65F247958 /* zara-sleep-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-sleep-0.png"; sourceTree = "<group>"; };
+		5CACEDD83E308B047549B658 /* SpriteManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpriteManifest.swift; sourceTree = "<group>"; };
 		5E7FE3AF95340C0041B7C4E1 /* yeti-wander-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "yeti-wander-1.png"; sourceTree = "<group>"; };
 		6335D720803BEA0A6467F3E1 /* bean-sit-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bean-sit-0.png"; sourceTree = "<group>"; };
 		65D3CBA6599B38FD55F3984C /* DockIconLocatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockIconLocatorTests.swift; sourceTree = "<group>"; };
@@ -179,6 +182,7 @@
 		8742B36C58B000EB87911DCB /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		89D74053A3163843A59DF6E9 /* BehaviorEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BehaviorEngineTests.swift; sourceTree = "<group>"; };
 		8E900C3983AA2D3782527B36 /* yeti-sleep-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "yeti-sleep-1.png"; sourceTree = "<group>"; };
+		90869F55C0D9E41D72D6913B /* pets.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = pets.json; sourceTree = "<group>"; };
 		9215B43FEE589AF93B5D4A0D /* PartyScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyScene.swift; sourceTree = "<group>"; };
 		92B6582B51DBBA5F058290D2 /* yeti-wander-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "yeti-wander-2.png"; sourceTree = "<group>"; };
 		95FDD9902D9D82585ABE7669 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
@@ -379,6 +383,7 @@
 				C36BBD16792ECC8A774DD3C5 /* bean-wander-1.png */,
 				D8EA6DE0B3CA857C9B4608F8 /* bean-wander-2.png */,
 				C9540FA83A0BC9CFDABEB68A /* bean-wander-3.png */,
+				90869F55C0D9E41D72D6913B /* pets.json */,
 				5B5BD1E126A1C58F47920575 /* rogue-play-0.png */,
 				C59238B82E2795DCD1791F9C /* rogue-play-1.png */,
 				DD37AEE51193A97C465AE1AC /* rogue-play-2.png */,
@@ -442,6 +447,7 @@
 				BD8761A0C3B0739082B3778F /* PixelImage.swift */,
 				1A19148E9CB8173298CE3054 /* SpeechBubbleSprite.swift */,
 				280187F29A4812E4E0A08DB4 /* SpriteLibrary.swift */,
+				5CACEDD83E308B047549B658 /* SpriteManifest.swift */,
 			);
 			path = Pet;
 			sourceTree = "<group>";
@@ -543,6 +549,7 @@
 				EA4515B4C2C09C17F472D7E6 /* bean-wander-1.png in Resources */,
 				2EA06A9BA4068CD21F46BD85 /* bean-wander-2.png in Resources */,
 				B0CE81F0AF09A6CD3A2FCAAE /* bean-wander-3.png in Resources */,
+				2D9BCA55474127BF83328503 /* pets.json in Resources */,
 				FF9D6D951D4711BD2431FF37 /* rogue-play-0.png in Resources */,
 				4CEAC22B1F95768EA65F60B3 /* rogue-play-1.png in Resources */,
 				8BD8CE252E39ADDF7E0E49E3 /* rogue-play-2.png in Resources */,
@@ -647,6 +654,7 @@
 				A99A507CF82704DE071013FC /* SectionCard.swift in Sources */,
 				EB0B49B40142906F694C4C52 /* SpeechBubbleSprite.swift in Sources */,
 				D56E374337BCA865DDC62E87 /* SpriteLibrary.swift in Sources */,
+				1BA6B5B27200BB9887583D7D /* SpriteManifest.swift in Sources */,
 				8D600935EE920D94735AFB67 /* StatusItemController.swift in Sources */,
 				94583093B34BBE95F09E0AA2 /* TranscriptActivity.swift in Sources */,
 				AF8ABA74FD4D66118988B3EE /* TranscriptTitle.swift in Sources */,

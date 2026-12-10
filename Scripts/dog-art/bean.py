@@ -7,11 +7,9 @@ mismatched rose ears (one up, one flopped out) and the worried brow.
 
 Everything faces right; SpriteLibrary mirrors for the other direction.
 """
-import os, sys
-import zara
-from zara import G, N, SCALE, GY
-from recolor import write_png
+from kit import G, N, SCALE, GY, WALK, main
 
+NAME = 'bean'
 RGB = {
     'D': (0x2B, 0x17, 0x0C),   # outline
     'c': (0xD9, 0xA0, 0x5B),   # fawn coat
@@ -145,7 +143,6 @@ def bow(tail_tip, hip=0):
     return g
 
 
-WALK = zara.WALK
 TAIL = [(2, 3), (2, 1), (3, 4), (2, 2)]                  # thin low tail, swaying
 FRAMES = {
     'wander': [walk_pose(l, bob=(1 if i % 2 else 0), tail_tip=TAIL[i]) for i, l in enumerate(WALK)],
@@ -161,32 +158,5 @@ FRAMES = {
 }
 
 
-def png(path, g):
-    rows = []
-    for y in range(N):
-        row = []
-        for x in range(N):
-            c = g.g[y][x]
-            p = RGB[c] + (255,) if c in RGB else (0, 0, 0, 0)
-            row.extend([p] * SCALE)
-        rows.extend([row] * SCALE)
-    write_png(path, rows)
-
-
-def export(out_dir):
-    for f in os.listdir(out_dir):
-        if f.startswith('bean-'):
-            os.remove(os.path.join(out_dir, f))
-    for beh, frames in FRAMES.items():
-        for i, g in enumerate(frames):
-            png(f"{out_dir}/bean-{beh}-{i}.png", g)
-    print("exported", sum(len(v) for v in FRAMES.values()), "frames to", out_dir)
-
-
 if __name__ == '__main__':
-    zara.FRAMES, zara.RGB = FRAMES, RGB       # reuse zara's bounds check and contact sheet
-    zara.check_bounds()
-    if len(sys.argv) > 1 and sys.argv[1] == 'sheet':
-        zara.sheet(sys.argv[2])
-    else:
-        export(sys.argv[1] if len(sys.argv) > 1 else '../../Companion/Resources/Pets')
+    main(NAME, FRAMES, RGB)

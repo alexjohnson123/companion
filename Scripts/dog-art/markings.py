@@ -151,53 +151,9 @@ EXPORT = {
 }
 
 
-def export(out_dir, scale=12):
-    """Write the frames into Resources/Pets.
-
-    `scale` must land the 32px art exactly on the app's canvas — 12 for a 384
-    canvas, 8 for 256. A non-integer ratio gives pixels of uneven width.
-    """
-    import os
-    for beh, frames in EXPORT.items():
-        for k in frames:
-            x0, _, x1, _ = MARKS[k]['crown']
-            centre = (x0 + x1) / 2
-            # The crown marks the head, so it must sit at or right of centre.
-            # A frame that trips this is drawn facing left and would render
-            # backwards once SpriteLibrary mirrors it.
-            assert centre >= 15.0, f"{beh} {k}: head at {centre}, art faces left"
-    for f in os.listdir(out_dir):
-        if f.startswith('rogue-'):
-            os.remove(os.path.join(out_dir, f))
-    import playbow
-    w, h, px = read_png('ref-art.png')
-    grids = {beh: [apply(to_chars(px, *k), MARKS[k]) for k in frames] for beh, frames in EXPORT.items()}
-    grids['play'] = playbow.frames()
-    for beh, frames in grids.items():
-        for i, g in enumerate(frames):
-            rows = []
-            for y in range(32):
-                row = []
-                for x in range(32):
-                    c = g[y][x]
-                    row.extend([RGB[c] + (255,) if c in RGB else (0, 0, 0, 0)] * scale)
-                for _ in range(scale):
-                    rows.append(row)
-            raw = b''.join(b'\x00' + b''.join(struct.pack('BBBB', *p) for p in r) for r in rows)
-            def ck(t, d):
-                c = t + d
-                return struct.pack('>I', len(d)) + c + struct.pack('>I', zlib.crc32(c) & 0xffffffff)
-            side = 32 * scale
-            open(f"{out_dir}/rogue-{beh}-{i}.png", 'wb').write(
-                b'\x89PNG\r\n\x1a\n'
-                + ck(b'IHDR', struct.pack('>IIBBBBB', side, side, 8, 6, 0, 0, 0))
-                + ck(b'IDAT', zlib.compress(raw, 9)) + ck(b'IEND', b''))
-    print(f"exported {sum(len(v) for v in grids.values())} frames to {out_dir}")
-
-
 if __name__ == '__main__':
-    # `python3 markings.py` exports Rogue's frames into the app, like the other
-    # dogs' scripts; `python3 markings.py check out.png` renders each marked
+    # `python3 markings.py` exports Rogue's frames into the app, as `rogue.py`
+    # does; `python3 markings.py check out.png` renders each marked
     # frame beside its plain one, to eyeball a marking change first.
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == 'check':
@@ -209,4 +165,5 @@ if __name__ == '__main__':
             out.append(apply([r[:] for r in plain], m))
         render(sys.argv[2] if len(sys.argv) > 2 else 'markings-check.png', out)
     else:
-        export(sys.argv[1] if len(sys.argv) > 1 else '../../Companion/Resources/Pets')
+        import kit, rogue
+        kit.main(rogue.NAME, rogue.FRAMES, rogue.RGB)
