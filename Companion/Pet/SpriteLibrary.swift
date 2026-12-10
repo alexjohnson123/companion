@@ -25,11 +25,14 @@ enum SpriteLibrary {
     /// frame is scaled down into a Dock tile.
     static let breathOffsets: [CGFloat] = [0, 3, 6, 3]
 
-    /// How far the sprite rises, in canvas points, on each tick of a hop: a
-    /// quick, high arc every three-quarters of a second at the engine's 8 fps.
-    /// Negative is up. Kept within the empty space every Companion's art
-    /// leaves above its head.
-    static let hopOffsets: [CGFloat] = [0, -36, -56, -62, -56, -36]
+    /// How far the sprite rises, in canvas points, on each tick of a hop:
+    /// two ticks on the ground to push off, then a short, sharp arc of three,
+    /// coming down a little faster than it went up. Five ticks is a hop every
+    /// 0.625 seconds at the engine's 8 fps, with under 0.4 of it in the air:
+    /// a longer, rounder arc read as floating rather than jumping. Negative
+    /// is up. Kept within the empty space every Companion's art leaves above
+    /// its head.
+    static let hopOffsets: [CGFloat] = [0, 0, -46, -58, -40]
 
     /// `frameIndex` is the engine's raw tick counter; how long each frame is
     /// held is the Behavior's business. `lift` raises the dog by that many

@@ -82,8 +82,28 @@ class G:
                 for x in range(max(1, x0), min(N - 1, x1 + 1)):
                     if self.get(x, y) == '.' and solid(self.get(x - 1, y)) and solid(self.get(x + 1, y)) \
                             and (solid(self.get(x, y - 1)) or solid(self.get(x, y + 1))):
-                        self.px(x, y, 'D')
+                        # A hole with coat all round is inside the dog, so it
+                        # takes the coat; only a gap at the edge is outline.
+                        around = [self.get(x, y - 1), self.get(x, y + 1), self.get(x - 1, y), self.get(x + 1, y)]
+                        inside = all(c not in '.D' for c in around)
+                        self.px(x, y, self.get(x - 1, y) if inside else 'D')
                         changed = True
+
+    def despeckle(self, x0, x1):
+        """Turn outline pixels stranded inside the coat back into coat.
+
+        The outline marks every empty pixel beside the dog, including a hole
+        left inside it where shapes overlap, and that hole comes out as a
+        black speck. One with coat on three or more sides is inside the dog.
+        """
+        for y in range(1, N - 1):
+            for x in range(max(1, x0), min(N - 1, x1 + 1)):
+                if self.get(x, y) != 'D':
+                    continue
+                around = [self.get(x - 1, y), self.get(x + 1, y), self.get(x, y - 1), self.get(x, y + 1)]
+                coat = [c for c in around if c not in '.D']
+                if len(coat) >= 3 and '.' not in around:
+                    self.px(x, y, coat[0])
 
     def outline(self):
         add = []
@@ -168,6 +188,9 @@ def sit(tail_tip):
     g = G()
     g.ell(13, 23, 9.3, 3.2, 'c')                          # long body on the floor
     g.ell(7, 23, 3.6, 3.2, 'c')                           # haunch
+    # Fills the dip where the haunch meets the body. Left empty, it was a
+    # one-pixel hole under the back line that the outline turned black.
+    g.rect(6, 20, 18, 20, 'c')
     g.rect(6, 19, 18, 19, 'l')                            # lit back line
     g.rect(5, 25, 20, 25, 's')                            # belly shade
     g.rect(5, GY, 10, GY, 't')                            # hind paw tucked under

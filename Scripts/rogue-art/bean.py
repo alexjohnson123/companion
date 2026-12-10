@@ -109,7 +109,7 @@ def sleep(rise=0, tail_tip=(3, 25), ear_up=False, zs=()):
     """Curled up, head on her paws. Breathes, flicks an ear, thumps her tail."""
     g = G()
     g.ell(12, 22 - rise * 0.5, 8.5, 3.9 + rise * 0.5, 'c')
-    g.rect(5, 19 - rise, 17, 19 - rise, 'l')
+    g.rect(5 + rise, 19 - rise, 17, 19 - rise, 'l')        # in from the rump as she breathes in, or it overhangs it
     g.rect(5, 25, 18, 25, 's')
     tail(g, 4, 23, tail_tip)
     g.rect(15, 25, 23, GY, 'w')
@@ -121,6 +121,7 @@ def sleep(rise=0, tail_tip=(3, 25), ear_up=False, zs=()):
         g.ell(17, 23, 2, 3, 's')
     g.outline()
     g.seal(0, 6)                                           # where the tail meets her rump
+    g.despeckle(0, 8)
     for x, y, size in zs:                                  # drawn after the outline so they stay open
         zed(g, x, y, size)
     return g
