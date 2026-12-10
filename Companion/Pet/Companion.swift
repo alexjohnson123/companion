@@ -73,10 +73,12 @@ enum Companion: String, CaseIterable, Codable, Sendable {
     }
 
     /// Which Behavior's art a Behavior actually draws from. A Companion that
-    /// ships its own frames uses them; one that doesn't borrows. The play
-    /// borrows the walk (the turn-on-the-beat in `SpriteLibrary` is what makes
-    /// that read as playing); the plea borrows the sit it interrupts, since a
-    /// sleeping frame would leave the Pet lying flat while it asks.
+    /// ships its own frames uses them; one that doesn't borrows. Today only
+    /// zoomies (all but Rogue, from the walk) and the hop (everyone, from the
+    /// play) borrow. The play and plea fallbacks are for a new Companion that
+    /// arrives without that art: the play borrows the walk, which the engine
+    /// turns on the beat; the plea borrows the sit, since a sleeping frame
+    /// would leave the Pet lying flat while it asks.
     func artBehavior(for behavior: Behavior) -> Behavior {
         guard ownFrameCount(for: behavior) == 0 else { return behavior }
         switch behavior {

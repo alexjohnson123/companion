@@ -108,8 +108,8 @@ final class AppState {
 
     private let dockTile: any PetTileRendering
     /// One roaming window per Companion on screen.
-    private var roamers: [Companion: RoamingController] = [:]
-    private let makeRoamer: () -> RoamingController
+    private var roamers: [Companion: any PetRoamer] = [:]
+    private let makeRoamer: () -> any PetRoamer
     private let bubble: MessageBubbleController
     private let defaults: UserDefaults
     /// Asking for Accessibility puts a system dialog on screen, so it is a
@@ -120,7 +120,7 @@ final class AppState {
         engine: BehaviorEngine = BehaviorEngine(),
         agents: AgentSessionMonitor = AgentSessionMonitor(),
         dockTile: any PetTileRendering = DockTileController(),
-        makeRoamer: @escaping () -> RoamingController = { RoamingController() },
+        makeRoamer: @escaping () -> any PetRoamer = { RoamingController() },
         bubble: MessageBubbleController = MessageBubbleController(),
         defaults: UserDefaults = .standard,
         requestBubbleAnchorAccess: @escaping () -> Void = { DockIconLocator.requestAccessIfNeeded() }
@@ -199,7 +199,7 @@ final class AppState {
 
     /// The roaming window a Bubble rides on: the chosen Companion's, or the
     /// first dog out if the chosen one isn't roaming.
-    private var bubbleAnchor: NSWindow? {
+    var bubbleAnchor: NSWindow? {
         roamers[companion]?.petWindow
             ?? roamingCompanions.lazy.compactMap { self.roamers[$0]?.petWindow }.first
     }

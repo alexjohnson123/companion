@@ -1,4 +1,5 @@
 import Foundation
+import AppKit
 import Testing
 @testable import Companion
 
@@ -36,11 +37,13 @@ struct AppStateTests {
     private func makeState(
         directory: URL,
         tile: RecordingTile,
-        defaults: UserDefaults
+        defaults: UserDefaults,
+        roamers: RoamerLog = RoamerLog()
     ) -> AppState {
         AppState(
             agents: AgentSessionMonitor(directory: directory, now: { Date() }),
             dockTile: tile,
+            makeRoamer: { roamers.make() },
             defaults: defaults,
             requestBubbleAnchorAccess: {}
         )
@@ -236,5 +239,84 @@ struct AppStateTests {
 
         #expect(refreshes == 1, "the status item's icon would have gone stale")
         #expect(tile.frames.last?.companion == .zara)
+    }
+
+    // MARK: - Roamers on screen
+
+    @Test func roamingCheckedPutsEachCheckedDogOutSpacedApart() throws {
+        let log = RoamerLog()
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: try makeDefaults("AppStateTests.roamersOut"), roamers: log)
+        state.roamMode = .checked
+        state.roamingDogs = [.rogue, .bean]
+        state.habitat = .roaming
+        #expect(log.shown.map(\.companion) == [.rogue, .bean])
+        #expect(log.shown.map(\.slot) == [0, 1])
+        #expect(log.shown.allSatisfy { $0.count == 2 })
+    }
+
+    @Test func uncheckingADogSendsOnlyItHome() throws {
+        let log = RoamerLog()
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: try makeDefaults("AppStateTests.roamersHome"), roamers: log)
+        state.roamMode = .checked
+        state.roamingDogs = [.rogue, .bean]
+        state.habitat = .roaming
+        state.roamingDogs = [.rogue]
+        let bean = try #require(log.roamers.first { $0.companion == .bean })
+        let rogue = try #require(log.roamers.first { $0.companion == .rogue })
+        #expect(bean.hidden)
+        #expect(!rogue.hidden)
+        #expect(log.shown.count == 2, "a dog already out was walked on again")
+    }
+
+    @Test func goingBackToTheDockSendsEveryDogHome() throws {
+        let log = RoamerLog()
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: try makeDefaults("AppStateTests.roamersDock"), roamers: log)
+        state.roamMode = .checked
+        state.habitat = .roaming
+        state.habitat = .dock
+        #expect(log.roamers.count == Companion.allCases.count)
+        #expect(log.roamers.allSatisfy { $0.hidden })
+    }
+
+    @Test func aBubbleRidesTheChosenDogOrElseTheFirstOut() throws {
+        let log = RoamerLog()
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: try makeDefaults("AppStateTests.anchor"), roamers: log)
+        state.companion = .yeti
+        state.roamMode = .checked
+        state.roamingDogs = [.zara, .yeti]
+        state.habitat = .roaming
+        let yeti = try #require(log.roamers.first { $0.companion == .yeti })
+        #expect(state.bubbleAnchor === yeti.window)
+
+        state.roamingDogs = [.zara, .bean]
+        let zara = try #require(log.roamers.first { $0.companion == .zara })
+        #expect(state.bubbleAnchor === zara.window, "the Bubble didn't move to the first dog out")
+    }
+}
+
+/// Stands in for the roaming windows: records what the root asks of each.
+@MainActor
+final class RoamerLog {
+    final class Roamer: PetRoamer {
+        var companion: Companion?
+        var slot = -1, count = -1
+        var hidden = false
+        let window = NSWindow()
+        func show(state: AppState, companion: Companion, slot: Int, of count: Int) {
+            self.companion = companion; self.slot = slot; self.count = count; hidden = false
+        }
+        func resize(to side: CGFloat) {}
+        func hide() { hidden = true }
+        var petWindow: NSWindow? { hidden ? nil : window }
+        func step(engine: BehaviorEngine) {}
+    }
+
+    private(set) var roamers: [Roamer] = []
+    var shown: [Roamer] { roamers.filter { $0.companion != nil } }
+
+    func make() -> any PetRoamer {
+        let roamer = Roamer()
+        roamers.append(roamer)
+        return roamer
     }
 }

@@ -64,15 +64,14 @@ Two rules the specs have to respect: the crown stops **above** the eyes, or
 they vanish into it and the face goes blank; and the saddle stops short of the
 shoulder and the belly, or he comes out mostly black.
 
-Re-run the export in `markings.py` and rebuild. Nothing is drawn by hand, so a
-marking tweak is an edit and a re-run.
+Re-run the export with `cd Scripts/rogue-art && python3 markings.py`, and rebuild. `python3 markings.py check` renders each marked frame beside its plain one first, if you want to look before exporting. Nothing is drawn by hand, so a marking tweak is an edit and a re-run.
 
 ### Add a sprite-sheet Companion
 
 Sprite-sheet pets need art and one enum case. No rendering code.
 
 1. Export square PNGs, one per frame. The bundled set is 384×384, drawn into a
-   256pt canvas — any square size works.
+   384pt canvas — any square size works.
 2. Drop them in `Companion/Resources/Pets/`, named
    **`<companion>-<behavior>-<index>.png`**, zero-indexed — e.g.
    `tumblr-wander-0.png`. You need `wander`, `sit` and `sleep`; `play` and
@@ -118,6 +117,4 @@ changing `project.yml`, run `xcodegen generate`.
 builds Release and packages the app into `build/release/` with `ditto` (the
 only archiver that keeps a bundle's signature intact).
 
-`Scripts/release.sh --publish` would cut a GitHub release, but this project has
-no repository behind it. Set `DESKTOP_ROGUE_REPO` (`owner/name`) and
-authenticate `gh` first if you ever give it one.
+`Scripts/release.sh --publish` also cuts a GitHub release on `alexjohnson123/companion`, uploading `Companion.zip` and `Companion-Installer.zip`. It needs `gh` signed in to an account that can write to the repository. Set `COMPANION_REPO` (`owner/name`) to publish to a fork instead.

@@ -1,9 +1,22 @@
 import AppKit
 import SwiftUI
 
+/// What the composition root needs from one roaming Pet. A protocol so tests
+/// can stand in a recorder for the real window.
+@MainActor
+protocol PetRoamer: AnyObject {
+    func show(state: AppState, companion: Companion, slot: Int, of count: Int)
+    func resize(to side: CGFloat)
+    func hide()
+    var petWindow: NSWindow? { get }
+    func step(engine: BehaviorEngine)
+}
+
+extension RoamingController: PetRoamer {}
+
 /// The roaming Habitat: a borderless, transparent, floating panel that walks
-/// the Pet along the bottom of the screen. The user can drag the pet anywhere;
-/// wandering continues from wherever it lands.
+/// the Pet around the whole screen, entering from the bottom. The user can
+/// drag the pet anywhere; wandering continues from wherever it lands.
 @MainActor
 final class RoamingController {
     /// The side the Pet draws at with the size preference left alone — what

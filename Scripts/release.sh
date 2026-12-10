@@ -15,10 +15,10 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PUBLISH=0
 [ "${1:-}" = "--publish" ] && PUBLISH=1
 
-# Publishes to the project's GitHub repository; set DESKTOP_ROGUE_REPO
+# Publishes to the project's GitHub repository; set COMPANION_REPO
 # (owner/name) to publish somewhere else. gh must be authenticated.
-HOST="${DESKTOP_ROGUE_HOST:-github.com}"
-REPO="${DESKTOP_ROGUE_REPO:-alexjohnson123/companion}"
+HOST="${COMPANION_HOST:-${DESKTOP_ROGUE_HOST:-github.com}}"
+REPO="${COMPANION_REPO:-${DESKTOP_ROGUE_REPO:-alexjohnson123/companion}}"
 export GH_HOST="$HOST"
 OUT="build/release"
 VERSION="$(sed -n 's/.*MARKETING_VERSION: *"\{0,1\}\([0-9.]*\)"\{0,1\}.*/\1/p' project.yml | head -1)"

@@ -152,7 +152,7 @@ enum MenuBarIcon {
             facingRight: true
         )
         let icon = NSImage(size: NSSize(width: side, height: side), flipped: false) { bounds in
-            // Nearest-neighbor turns a 256pt sprite into noise at this size;
+            // Nearest-neighbor turns a 384pt sprite into noise at this size;
             // smoothing keeps the silhouette readable.
             NSGraphicsContext.current?.imageInterpolation = .high
             source?.draw(in: bounds)

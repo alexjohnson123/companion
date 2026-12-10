@@ -43,6 +43,7 @@
 		645A0551B8EED5D9A466B8F4 /* rogue-zoomies-0.png in Resources */ = {isa = PBXBuildFile; fileRef = 3EA8B7A66E7E31CBBAAF6A2A /* rogue-zoomies-0.png */; };
 		64F1BB24842F25802D3DCDF8 /* CompanionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE179183CDFB738407B42C6 /* CompanionTests.swift */; };
 		6548DC44B4592C3EB4059FB4 /* TranscriptActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD18D75ADFCFFA8AAD063DC9 /* TranscriptActivityTests.swift */; };
+		67F475F07ADE4D19033E44B9 /* CompanionMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D55C38A0010C73DA8581DB79 /* CompanionMain.swift */; };
 		6911471335C4BDAAFFFDDEEE /* RoamingPetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27F1B9FA11545DCA92040EC5 /* RoamingPetView.swift */; };
 		6C2E1B317286289D2F31EA47 /* RoamingWalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79E4B6E8E45B08C5807837AA /* RoamingWalk.swift */; };
 		6F6447676D2B08CA287B3A13 /* PetPortrait.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75F46B7646A4A122AE58ACB3 /* PetPortrait.swift */; };
@@ -72,7 +73,6 @@
 		A99A507CF82704DE071013FC /* SectionCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50EF8B941FF411672644499D /* SectionCard.swift */; };
 		AACDD173D2E0EF8473918518 /* AgentHookInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D4E2D5EAA19308E5D6132A /* AgentHookInstaller.swift */; };
 		AF8ABA74FD4D66118988B3EE /* TranscriptTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26E4D556C481CB285B372681 /* TranscriptTitle.swift */; };
-		B0528A90721BCD14542D729C /* DesktopRogueApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25BD8E8BF8C73AD22543B3A1 /* DesktopRogueApp.swift */; };
 		B0CE81F0AF09A6CD3A2FCAAE /* bean-wander-3.png in Resources */ = {isa = PBXBuildFile; fileRef = C9540FA83A0BC9CFDABEB68A /* bean-wander-3.png */; };
 		B24171574FF2980FB5717C9A /* yeti-plead-0.png in Resources */ = {isa = PBXBuildFile; fileRef = 4ABEB5CCEB0164DE2AB4C459 /* yeti-plead-0.png */; };
 		B65C99B8FF13E6A69F29D130 /* bean-play-0.png in Resources */ = {isa = PBXBuildFile; fileRef = B7C35F385C4E5DF391DFE5FD /* bean-play-0.png */; };
@@ -134,7 +134,6 @@
 		1F0FC02E566D46E788F9EBD6 /* DogPartyWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogPartyWindowController.swift; sourceTree = "<group>"; };
 		212E7C481E149E0EB68AA42F /* ControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlView.swift; sourceTree = "<group>"; };
 		228E742F76479EB08A2265C0 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
-		25BD8E8BF8C73AD22543B3A1 /* DesktopRogueApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopRogueApp.swift; sourceTree = "<group>"; };
 		26E4D556C481CB285B372681 /* TranscriptTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptTitle.swift; sourceTree = "<group>"; };
 		27F1B9FA11545DCA92040EC5 /* RoamingPetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoamingPetView.swift; sourceTree = "<group>"; };
 		280187F29A4812E4E0A08DB4 /* SpriteLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpriteLibrary.swift; sourceTree = "<group>"; };
@@ -205,6 +204,7 @@
 		CD18D75ADFCFFA8AAD063DC9 /* TranscriptActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptActivityTests.swift; sourceTree = "<group>"; };
 		D48303120097FE91164D1E25 /* SpeechBubbleSpriteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechBubbleSpriteTests.swift; sourceTree = "<group>"; };
 		D525FC751CDBC3F41C0FA752 /* zara-plead-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-plead-0.png"; sourceTree = "<group>"; };
+		D55C38A0010C73DA8581DB79 /* CompanionMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionMain.swift; sourceTree = "<group>"; };
 		D7349E4BB20359B7A1A3F495 /* rogue-sit-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-sit-0.png"; sourceTree = "<group>"; };
 		D7AB9004A669258AE9442E71 /* DockIconLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockIconLocator.swift; sourceTree = "<group>"; };
 		D86724E2DEA74A909598831D /* BehaviorEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BehaviorEngine.swift; sourceTree = "<group>"; };
@@ -265,7 +265,7 @@
 			isa = PBXGroup;
 			children = (
 				8742B36C58B000EB87911DCB /* AppState.swift */,
-				25BD8E8BF8C73AD22543B3A1 /* DesktopRogueApp.swift */,
+				D55C38A0010C73DA8581DB79 /* CompanionMain.swift */,
 				228E742F76479EB08A2265C0 /* Log.swift */,
 			);
 			path = App;
@@ -625,9 +625,9 @@
 				8E08E770597959CE13BAF578 /* BubbleText.swift in Sources */,
 				A7231D2493522994DB4B6F0A /* CmuxWorkspaceTitle.swift in Sources */,
 				5754DAF9CFA23EAA84542C44 /* Companion.swift in Sources */,
+				67F475F07ADE4D19033E44B9 /* CompanionMain.swift in Sources */,
 				BED984BD39EAE1F3B71ACEB3 /* ControlView.swift in Sources */,
 				D1D5F9593D961584B607FE15 /* ControlWindowController.swift in Sources */,
-				B0528A90721BCD14542D729C /* DesktopRogueApp.swift in Sources */,
 				C6DE59BC9AF105829C325D45 /* DockIconLocator.swift in Sources */,
 				FD440E5EE4F2DD202F5A8633 /* DockTileController.swift in Sources */,
 				57CDFA0B012C984641FE16CE /* DogPartyModel.swift in Sources */,

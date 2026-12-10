@@ -241,4 +241,75 @@ struct AgentSessionMonitorTests {
     @Test func thisProcessIsAlive() {
         #expect(AgentSessionMonitor.processIsAlive(getpid()))
     }
+
+    // MARK: - The real hook script
+
+    /// Runs Scripts/rogue-event.sh as an agent would, against a throwaway
+    /// home, and returns that home's spool.
+    private func runHook(_ state: String, payload: String) throws -> URL {
+        let script = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Scripts/rogue-event.sh")
+        let home = FileManager.default.temporaryDirectory.appending(path: "hook-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        let process = Process()
+        process.executableURL = URL(filePath: "/bin/bash")
+        process.arguments = [script.path, state]
+        process.environment = ["HOME": home.path, "PATH": "/usr/bin:/bin"]
+        let input = Pipe()
+        process.standardInput = input
+        try process.run()
+        input.fileHandleForWriting.write(Data(payload.utf8))
+        try input.fileHandleForWriting.close()
+        process.waitUntilExit()
+        #expect(process.terminationStatus == 0, "the hook must never fail the agent")
+        return home.appending(path: ".companion/sessions")
+    }
+
+    @Test func theHookScriptWritesAFileTheAppCanRead() throws {
+        let payload = #"""
+        {"session_id": "../../etc/x y", "cwd": "/tmp/my \"odd\" project",
+         "message": "Claude needs your permission to use Bash\nline two",
+         "tool_name": "Bash"}
+        """#
+        let spool = try runHook("waiting", payload: payload)
+        let files = try FileManager.default.contentsOfDirectory(atPath: spool.path)
+        // The id can only ever name a file inside the spool, and nothing
+        // half-written is left beside it.
+        #expect(files == ["....etcxy.json"])
+        let data = try Data(contentsOf: spool.appending(path: "....etcxy.json"))
+        let session = try JSONDecoder().decode(AgentSession.self, from: data)
+        #expect(session.state == .waiting)
+        #expect(session.label == "my \"odd\" project")
+        #expect(session.message == "Claude needs your permission to use Bash\nline two")
+        #expect(session.toolName == "Bash")
+        #expect(session.agent == "Claude")
+        #expect(session.pid != nil, "the hook didn't record the agent's process")
+    }
+
+    @Test func theHookScriptIgnoresASessionWithoutAnID() throws {
+        let spool = try runHook("working", payload: #"{"cwd": "/tmp"}"#)
+        let left = try FileManager.default.contentsOfDirectory(atPath: spool.path)
+        #expect(left.isEmpty)
+    }
+
+    @Test func theHookScriptRemovesAnEndedSession() throws {
+        let spool = try runHook("working", payload: #"{"session_id": "s1"}"#)
+        #expect(FileManager.default.fileExists(atPath: spool.appending(path: "s1.json").path))
+        let home = spool.deletingLastPathComponent().deletingLastPathComponent()
+        let script = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Scripts/rogue-event.sh")
+        let process = Process()
+        process.executableURL = URL(filePath: "/bin/bash")
+        process.arguments = [script.path, "end"]
+        process.environment = ["HOME": home.path, "PATH": "/usr/bin:/bin"]
+        let input = Pipe()
+        process.standardInput = input
+        try process.run()
+        input.fileHandleForWriting.write(Data(#"{"session_id": "s1"}"#.utf8))
+        try input.fileHandleForWriting.close()
+        process.waitUntilExit()
+        #expect(!FileManager.default.fileExists(atPath: spool.appending(path: "s1.json").path))
+    }
 }

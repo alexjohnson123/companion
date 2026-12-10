@@ -4,10 +4,9 @@ import AppKit
 /// match the walk direction.
 @MainActor
 enum SpriteLibrary {
-    /// Canvas edge in points every frame is drawn at. A whole multiple of
-    /// every art source in this project — 4× Rogue's 96 and 1:1 with the 384px
-    /// sprite sheets — so nearest-neighbour scaling lands each art pixel on an
-    /// equal square block.
+    /// Canvas edge in points every frame is drawn at: 12× the 32-pixel grid
+    /// every Companion is drawn on, and 1:1 with the exported 384px frames, so
+    /// nearest-neighbour scaling lands each art pixel on an equal square block.
     static let canvasSize: CGFloat = 384
 
     private static var cache: [CacheKey: NSImage] = [:]

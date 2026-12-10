@@ -18,10 +18,10 @@
 
 set -euo pipefail
 
-HOST="${DESKTOP_ROGUE_HOST:-github.com}"
-# Where releases are downloaded from. Set DESKTOP_ROGUE_REPO to use a fork.
-REPO="${DESKTOP_ROGUE_REPO:-alexjohnson123/companion}"
-BRANCH="${DESKTOP_ROGUE_BRANCH:-main}"
+HOST="${COMPANION_HOST:-${DESKTOP_ROGUE_HOST:-github.com}}"
+# Where releases are downloaded from. Set COMPANION_REPO to use a fork (DESKTOP_ROGUE_REPO, the old name, still works).
+REPO="${COMPANION_REPO:-${DESKTOP_ROGUE_REPO:-alexjohnson123/companion}}"
+BRANCH="${COMPANION_BRANCH:-${DESKTOP_ROGUE_BRANCH:-main}}"
 APP_NAME="Companion.app"
 SUPPORT="$HOME/.companion"
 MARKETPLACE="companion"

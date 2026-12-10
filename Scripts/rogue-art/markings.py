@@ -137,42 +137,27 @@ def render(path, frames, zoom=9):
     print(f"{path}  {W}x{H}")
 
 
-if __name__ == '__main__':
-    w, h, px = read_png('ref-art.png')
-    out = []
-    for key, m in MARKS.items():
-        cx, cy = key
-        plain = to_chars(px, cx, cy)
-        out.append([r[:] for r in plain])
-        out.append(apply([r[:] for r in plain], m))
-    render('markings-check.png', out)
-
-
 # Behaviour -> the sheet frames it ships, all facing right. `SpriteLibrary`
 # mirrors for the other direction, so bundled art must never be pre-flipped.
 EXPORT = {
     'wander': [(0, 1), (1, 1), (2, 1), (3, 1)],
     'sit':    [(0, 6), (1, 6)],
     'sleep':  [(0, 7)],
-    # The sheet's running row, head down: it reads as nosing about, not
-    # playing. His play is the bow `playbow.py` bends out of the standing
-    # frame, to match the other Companions'.
+    # The sheet's running row, head down: his zoomies. His play is the bow
+    # `playbow.py` bends out of the standing frame, to match the other
+    # Companions'.
     'zoomies': [(0, 8), (1, 8), (2, 8)],
     'plead':  [(3, 6), (3, 4)],
 }
 
 
-def export(out_dir, scale=12, names=None):
+def export(out_dir, scale=12):
     """Write the frames into Resources/Pets.
 
     `scale` must land the 32px art exactly on the app's canvas — 12 for a 384
     canvas, 8 for 256. A non-integer ratio gives pixels of uneven width.
-
-    `names` renames a Behaviour on the way out, for a codebase that calls it
-    something else (a8c Companion calls the play a dance).
     """
     import os
-    names = names or {}
     for beh, frames in EXPORT.items():
         for k in frames:
             x0, _, x1, _ = MARKS[k]['crown']
@@ -203,8 +188,25 @@ def export(out_dir, scale=12, names=None):
                 c = t + d
                 return struct.pack('>I', len(d)) + c + struct.pack('>I', zlib.crc32(c) & 0xffffffff)
             side = 32 * scale
-            open(f"{out_dir}/rogue-{names.get(beh, beh)}-{i}.png", 'wb').write(
+            open(f"{out_dir}/rogue-{beh}-{i}.png", 'wb').write(
                 b'\x89PNG\r\n\x1a\n'
                 + ck(b'IHDR', struct.pack('>IIBBBBB', side, side, 8, 6, 0, 0, 0))
                 + ck(b'IDAT', zlib.compress(raw, 9)) + ck(b'IEND', b''))
     print(f"exported {sum(len(v) for v in grids.values())} frames to {out_dir}")
+
+
+if __name__ == '__main__':
+    # `python3 markings.py` exports Rogue's frames into the app, like the other
+    # dogs' scripts; `python3 markings.py check out.png` renders each marked
+    # frame beside its plain one, to eyeball a marking change first.
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == 'check':
+        w, h, px = read_png('ref-art.png')
+        out = []
+        for key, m in MARKS.items():
+            plain = to_chars(px, *key)
+            out.append([r[:] for r in plain])
+            out.append(apply([r[:] for r in plain], m))
+        render(sys.argv[2] if len(sys.argv) > 2 else 'markings-check.png', out)
+    else:
+        export(sys.argv[1] if len(sys.argv) > 1 else '../../Companion/Resources/Pets')
