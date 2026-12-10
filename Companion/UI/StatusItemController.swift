@@ -91,12 +91,16 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         )
     }
 
+    /// What the Demo menu can hold. Settling is left out: held, it is a dog
+    /// circling on the spot with no nap to circle into.
+    static let demoBehaviors = Behavior.allCases.filter { $0 != .settle }
+
     /// Holds the Pet in one state so it can be shown to someone, rather than
     /// waiting for a session to produce it. Ticked item = what's being held;
     /// "Follow My Sessions" is ticked when the Pet is a readout again.
     private func makeDemoMenu(state: AppState) -> NSMenu {
         let menu = NSMenu()
-        for behavior in Behavior.allCases {
+        for behavior in Self.demoBehaviors {
             let item = NSMenuItem(
                 title: behavior.displayName,
                 action: #selector(pinBehavior(_:)),
