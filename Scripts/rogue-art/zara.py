@@ -66,6 +66,25 @@ class G:
                 for dx in range(w):
                     self.px(x + dx, y + dy, c)
 
+    def seal(self, x0, x1):
+        """Close one-pixel gaps in the outline between columns x0 and x1.
+
+        Where a thin tail meets the body, the outline can leave a single empty
+        pixel with outline on both sides, which reads as a stray pixel stuck to
+        the dog. Each such gap, with the dog above or below it, becomes outline.
+        """
+        def solid(c):
+            return c != '.'
+        changed = True
+        while changed:
+            changed = False
+            for y in range(1, N - 1):
+                for x in range(max(1, x0), min(N - 1, x1 + 1)):
+                    if self.get(x, y) == '.' and solid(self.get(x - 1, y)) and solid(self.get(x + 1, y)) \
+                            and (solid(self.get(x, y - 1)) or solid(self.get(x, y + 1))):
+                        self.px(x, y, 'D')
+                        changed = True
+
     def outline(self):
         add = []
         for y in range(N):

@@ -120,6 +120,7 @@ def sleep(rise=0, tail_tip=(3, 25), ear_up=False, zs=()):
     else:
         g.ell(17, 23, 2, 3, 's')
     g.outline()
+    g.seal(0, 6)                                           # where the tail meets her rump
     for x, y, size in zs:                                  # drawn after the outline so they stay open
         zed(g, x, y, size)
     return g
