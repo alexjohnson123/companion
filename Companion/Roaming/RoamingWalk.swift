@@ -113,6 +113,29 @@ struct RoamingWalk: Equatable, Sendable {
         )
     }
 
+    /// Advances one tick straight toward `target`, at `pace` strolls, and
+    /// stops on it. True once it is there. A target outside `bounds` is
+    /// reached at the nearest point inside them.
+    ///
+    /// This is a Pet going somewhere on purpose (after a ball, to a treat)
+    /// rather than wandering, so there is no drift in it.
+    mutating func head(toward target: CGPoint, pace: CGFloat, in bounds: CGRect) -> Bool {
+        guard bounds.width >= 0, bounds.height >= 0 else { return true }
+        let goal = CGPoint(
+            x: min(max(target.x, bounds.minX), bounds.maxX),
+            y: min(max(target.y, bounds.minY), bounds.maxY)
+        )
+        let away = position.distance(to: goal)
+        let stride = Self.speed * pace
+        guard away > stride else {
+            position = goal
+            return true
+        }
+        angle = atan2(goal.y - position.y, goal.x - position.x)
+        position = CGPoint(x: position.x + cos(angle) * stride, y: position.y + sin(angle) * stride)
+        return false
+    }
+
     /// Advances one tick inside `bounds`, drifting the heading by `drift` and
     /// bouncing off the edges. `pace` multiplies the stroll: 1 for a wander,
     /// more for zoomies.

@@ -21,17 +21,23 @@ struct RoamingPetView: View {
     /// scale the badge with whatever the Pet is drawn at.
     private var badgeSize: CGFloat { state.petSide * Self.badgeHeightRatio }
 
+    /// What this Pet is showing: its own trick if it is in the middle of
+    /// one, and otherwise what every Pet is doing.
+    private var behavior: Behavior { pose.behavior ?? engine.behavior }
+    private var frameIndex: Int { pose.behavior == nil ? engine.frameIndex : pose.frameIndex }
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
             PetPortrait(
                 companion: companion,
-                behavior: engine.behavior,
-                frameIndex: engine.frameIndex,
+                behavior: behavior,
+                frameIndex: frameIndex,
                 facingRight: pose.facingRight,
                 side: state.petSide,
                 lift: pose.lift
             )
-            if let badge = engine.behavior.badge {
+            // A dream takes the z's place while it lasts.
+            if let badge = behavior.badge, engine.dream == nil {
                 Text(badge)
                     .font(.system(size: badgeSize, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
@@ -46,13 +52,21 @@ struct RoamingPetView: View {
     }
 }
 
-/// Which way one roaming Pet faces, observed by its view.
+/// How one roaming Pet is drawn, where that is its own business rather than
+/// the shared engine's. Observed by its view.
 @MainActor
 @Observable
 final class RoamingPose {
+    /// Each roaming Pet walks its own path, so it faces its own way.
     var facingRight = true
     /// The bounce of its step, in canvas points: drawn inside the panel
     /// rather than by moving it, so a dog at the top of the screen never
     /// bounces into the menu bar.
     var lift: CGFloat = 0
+    /// Set while this Pet is busy with a trick of its own (being petted,
+    /// after a ball, eating a treat), which the others are not doing. Nil,
+    /// the usual case, shows what the engine says.
+    var behavior: Behavior?
+    /// The tick of that trick's animation; read only while `behavior` is set.
+    var frameIndex = 0
 }

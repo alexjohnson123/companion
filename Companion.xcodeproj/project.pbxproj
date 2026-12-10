@@ -15,8 +15,10 @@
 		107E24C7C0144F39303F57B2 /* DockIconLocatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65D3CBA6599B38FD55F3984C /* DockIconLocatorTests.swift */; };
 		10D60D81F1014A539BF89175 /* zara-wander-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 1AECEAFD795B2A7584E6BDDA /* zara-wander-2.png */; };
 		14A1E64D880274F842CFB69A /* yeti-sleep-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 8E900C3983AA2D3782527B36 /* yeti-sleep-1.png */; };
+		16EF9551E0C40845EBA91F8F /* TrickTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C36CE99D15BC618734254D08 /* TrickTests.swift */; };
 		1912D4188293454EF6F863D6 /* yeti-wander-3.png in Resources */ = {isa = PBXBuildFile; fileRef = 7777918BB4EE2703D30045BE /* yeti-wander-3.png */; };
 		1BA6B5B27200BB9887583D7D /* SpriteManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CACEDD83E308B047549B658 /* SpriteManifest.swift */; };
+		1BE0E7DF057616CCFBF4CDCB /* Toss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D0056954BF0EC1E797E1507 /* Toss.swift */; };
 		1CFF929685082E2133EA6CB0 /* OverlayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 802026FDAA5BF02BF8078A97 /* OverlayPanel.swift */; };
 		1D7FB689D71FD056BF8AA8B3 /* DogPartyWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0FC02E566D46E788F9EBD6 /* DogPartyWindowController.swift */; };
 		21913E96B206344BA2709ACB /* AgentSessionMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0357A395C6DC10F733908DFF /* AgentSessionMonitorTests.swift */; };
@@ -55,12 +57,14 @@
 		7649437E8770EE95522ABF97 /* yeti-sit-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 473F98E9ABB3D0325ED11147 /* yeti-sit-1.png */; };
 		7A676C75D0E36163D2DD0655 /* zara-plead-0.png in Resources */ = {isa = PBXBuildFile; fileRef = D525FC751CDBC3F41C0FA752 /* zara-plead-0.png */; };
 		7A81BD5057C7A6BFD30C1CE1 /* zara-play-1.png in Resources */ = {isa = PBXBuildFile; fileRef = F2A156E098F9AEC0091C7F8F /* zara-play-1.png */; };
+		7D3FC9C5D25DC9E9E9592088 /* RubDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09535DEC691630E6066761B8 /* RubDetector.swift */; };
 		80B7BE47FE57ABAB732A2573 /* BehaviorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86724E2DEA74A909598831D /* BehaviorEngine.swift */; };
 		892B28A2946B08F45D0D98AC /* PixelImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD8761A0C3B0739082B3778F /* PixelImage.swift */; };
 		8A8599FE3332E0ED0402DE79 /* rogue-zoomies-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 5AE5D0764B2F9F4ACB67905B /* rogue-zoomies-2.png */; };
 		8B380A75EDA3A20348F4A2FB /* yeti-sleep-3.png in Resources */ = {isa = PBXBuildFile; fileRef = E8B2C3CA1A0A2F4868B1D778 /* yeti-sleep-3.png */; };
 		8BD8CE252E39ADDF7E0E49E3 /* rogue-play-2.png in Resources */ = {isa = PBXBuildFile; fileRef = DD37AEE51193A97C465AE1AC /* rogue-play-2.png */; };
 		8D600935EE920D94735AFB67 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FDD9902D9D82585ABE7669 /* StatusItemController.swift */; };
+		8DBCA4A352856875337F4725 /* Trick.swift in Sources */ = {isa = PBXBuildFile; fileRef = C958D6177F473D354AF741EC /* Trick.swift */; };
 		8E08E770597959CE13BAF578 /* BubbleText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E67DCC8B757A0AC54BFB051A /* BubbleText.swift */; };
 		8F173ADA186C56D0C7B09F67 /* rogue-sit-1.png in Resources */ = {isa = PBXBuildFile; fileRef = E0B0C28DDD7D62B999EC9847 /* rogue-sit-1.png */; };
 		94583093B34BBE95F09E0AA2 /* TranscriptActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ADE6A3C3B4F356899C9587A /* TranscriptActivity.swift */; };
@@ -77,10 +81,12 @@
 		AF8ABA74FD4D66118988B3EE /* TranscriptTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26E4D556C481CB285B372681 /* TranscriptTitle.swift */; };
 		B0CE81F0AF09A6CD3A2FCAAE /* bean-wander-3.png in Resources */ = {isa = PBXBuildFile; fileRef = C9540FA83A0BC9CFDABEB68A /* bean-wander-3.png */; };
 		B24171574FF2980FB5717C9A /* yeti-plead-0.png in Resources */ = {isa = PBXBuildFile; fileRef = 4ABEB5CCEB0164DE2AB4C459 /* yeti-plead-0.png */; };
+		B5F74ABBEDA7FD64210A1835 /* FetchBall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75064107BEC33A9E85903361 /* FetchBall.swift */; };
 		B65C99B8FF13E6A69F29D130 /* bean-play-0.png in Resources */ = {isa = PBXBuildFile; fileRef = B7C35F385C4E5DF391DFE5FD /* bean-play-0.png */; };
 		BBFA55E25B18DD8F36CA04E3 /* PetRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326F354B1B47C265F11473EC /* PetRenderer.swift */; };
 		BED984BD39EAE1F3B71ACEB3 /* ControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 212E7C481E149E0EB68AA42F /* ControlView.swift */; };
 		C0AC18F47E0F418A57B1DFCD /* bean-sit-1.png in Resources */ = {isa = PBXBuildFile; fileRef = FF3835A3D9B4ADE46E4A8194 /* bean-sit-1.png */; };
+		C330DA9DA924C2E0EF3B8308 /* TreatTally.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27F18C82B21FBBFEDF4A1EC5 /* TreatTally.swift */; };
 		C415786C756EBB2F0953C1DE /* Behavior.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2271E67BF1889ED68927FD8 /* Behavior.swift */; };
 		C4FD15408201108290D7C47B /* AgentHookInstallerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D953BD67F9C8E5B527C50C /* AgentHookInstallerTests.swift */; };
 		C52859EBBFE0318B91CB18DD /* bean-play-1.png in Resources */ = {isa = PBXBuildFile; fileRef = F0A7423632E2191540E6E04F /* bean-play-1.png */; };
@@ -102,16 +108,19 @@
 		E40119B14A063B0C9437EC9C /* rogue-sleep-0.png in Resources */ = {isa = PBXBuildFile; fileRef = 708358DCA95CD1AF89BB4729 /* rogue-sleep-0.png */; };
 		E41C78B9E15160963C97E98F /* SpeechBubbleSpriteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D48303120097FE91164D1E25 /* SpeechBubbleSpriteTests.swift */; };
 		E669C7F273FCE4F123F0A7D8 /* zara-wander-0.png in Resources */ = {isa = PBXBuildFile; fileRef = 67A95BAC2ECC306876E06FB6 /* zara-wander-0.png */; };
+		EA429B53B386E4A5CB7720C4 /* PropWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B740B21D27B25A68988FEC9 /* PropWindow.swift */; };
 		EA4515B4C2C09C17F472D7E6 /* bean-wander-1.png in Resources */ = {isa = PBXBuildFile; fileRef = C36BBD16792ECC8A774DD3C5 /* bean-wander-1.png */; };
 		EB0B49B40142906F694C4C52 /* SpeechBubbleSprite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A19148E9CB8173298CE3054 /* SpeechBubbleSprite.swift */; };
 		EB1A4ECC8E2D64B60DE3AC05 /* DogPartyModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7B0708CB94AE412FD1B0169 /* DogPartyModelTests.swift */; };
 		EBB930C6983B816C0444D8EA /* RoamingWalkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F1DEDF0774A3CA0D218639F /* RoamingWalkTests.swift */; };
 		F09220020672015F45DB9C5F /* yeti-wander-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 5E7FE3AF95340C0041B7C4E1 /* yeti-wander-1.png */; };
+		F38A21BECFB0ECD6238070B9 /* PropSprite.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10A20D760CB595E19CAA0A1 /* PropSprite.swift */; };
 		F52002499A98248AD3F359B8 /* bean-sleep-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 577B123FCD5CD96530371F27 /* bean-sleep-1.png */; };
 		FD440E5EE4F2DD202F5A8633 /* DockTileController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8C15F97AAA126890268DA0E /* DockTileController.swift */; };
 		FE897EDF0EAF1364E17F48E5 /* yeti-play-1.png in Resources */ = {isa = PBXBuildFile; fileRef = D9484D085AA6B6D2DA7FCDAA /* yeti-play-1.png */; };
 		FF6A904A5D88A4105E9544BF /* AgentSessionMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 773048AA0B2DD28C1C9FC823 /* AgentSessionMonitor.swift */; };
 		FF9D6D951D4711BD2431FF37 /* rogue-play-0.png in Resources */ = {isa = PBXBuildFile; fileRef = 5B5BD1E126A1C58F47920575 /* rogue-play-0.png */; };
+		FFEF95B4F6B0C6595F39C2F3 /* PetEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BEFE0CE9733E1A195FFC92 /* PetEffects.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -127,6 +136,7 @@
 /* Begin PBXFileReference section */
 		0357A395C6DC10F733908DFF /* AgentSessionMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentSessionMonitorTests.swift; sourceTree = "<group>"; };
 		07346A7ACE7FC8753F7FAE68 /* Companion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Companion.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		09535DEC691630E6066761B8 /* RubDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RubDetector.swift; sourceTree = "<group>"; };
 		11D953BD67F9C8E5B527C50C /* AgentHookInstallerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentHookInstallerTests.swift; sourceTree = "<group>"; };
 		14661FE062860CE7D3655B58 /* MessageBubbleController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageBubbleController.swift; sourceTree = "<group>"; };
 		1621B0E76F8B8438AC6D436E /* DogPartyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogPartyView.swift; sourceTree = "<group>"; };
@@ -137,6 +147,7 @@
 		212E7C481E149E0EB68AA42F /* ControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlView.swift; sourceTree = "<group>"; };
 		228E742F76479EB08A2265C0 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
 		26E4D556C481CB285B372681 /* TranscriptTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptTitle.swift; sourceTree = "<group>"; };
+		27F18C82B21FBBFEDF4A1EC5 /* TreatTally.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreatTally.swift; sourceTree = "<group>"; };
 		27F1B9FA11545DCA92040EC5 /* RoamingPetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoamingPetView.swift; sourceTree = "<group>"; };
 		280187F29A4812E4E0A08DB4 /* SpriteLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpriteLibrary.swift; sourceTree = "<group>"; };
 		28ABE4C5FE0E387953323E96 /* bean-sleep-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bean-sleep-0.png"; sourceTree = "<group>"; };
@@ -144,11 +155,13 @@
 		326F354B1B47C265F11473EC /* PetRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetRenderer.swift; sourceTree = "<group>"; };
 		332C26E291BEA23445157F3F /* rogue-wander-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-wander-1.png"; sourceTree = "<group>"; };
 		369BA8CDCBC7064F519FBF37 /* bean-play-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bean-play-2.png"; sourceTree = "<group>"; };
+		3B740B21D27B25A68988FEC9 /* PropWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PropWindow.swift; sourceTree = "<group>"; };
 		3E342F2BAC6ABCFFE4270719 /* zara-play-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-play-0.png"; sourceTree = "<group>"; };
 		3EA8B7A66E7E31CBBAAF6A2A /* rogue-zoomies-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-zoomies-0.png"; sourceTree = "<group>"; };
 		4026EA1882C21DBB74873AC4 /* rogue-plead-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-plead-1.png"; sourceTree = "<group>"; };
 		4068C7A486C72E3E5EEED2E2 /* MessageBubbleControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageBubbleControllerTests.swift; sourceTree = "<group>"; };
 		44B55BAAD1BB4EC97338E55A /* zara-wander-3.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-wander-3.png"; sourceTree = "<group>"; };
+		45BEFE0CE9733E1A195FFC92 /* PetEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetEffects.swift; sourceTree = "<group>"; };
 		473F98E9ABB3D0325ED11147 /* yeti-sit-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "yeti-sit-1.png"; sourceTree = "<group>"; };
 		47B705DCCB11CDC9BC01FC22 /* rogue-wander-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-wander-0.png"; sourceTree = "<group>"; };
 		4ABEB5CCEB0164DE2AB4C459 /* yeti-plead-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "yeti-plead-0.png"; sourceTree = "<group>"; };
@@ -167,8 +180,10 @@
 		67A95BAC2ECC306876E06FB6 /* zara-wander-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-wander-0.png"; sourceTree = "<group>"; };
 		68931A7CA059FC88043B679C /* yeti-play-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "yeti-play-2.png"; sourceTree = "<group>"; };
 		6B4265963F7F4E8F65C30B37 /* zara-wander-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-wander-1.png"; sourceTree = "<group>"; };
+		6D0056954BF0EC1E797E1507 /* Toss.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toss.swift; sourceTree = "<group>"; };
 		6D68E9A4514EE9F6D3B9B03E /* TranscriptTitleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptTitleTests.swift; sourceTree = "<group>"; };
 		708358DCA95CD1AF89BB4729 /* rogue-sleep-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-sleep-0.png"; sourceTree = "<group>"; };
+		75064107BEC33A9E85903361 /* FetchBall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FetchBall.swift; sourceTree = "<group>"; };
 		75C6221BB6C4D03115F6BDFD /* zara-sit-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-sit-1.png"; sourceTree = "<group>"; };
 		75F46B7646A4A122AE58ACB3 /* PetPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetPortrait.swift; sourceTree = "<group>"; };
 		773048AA0B2DD28C1C9FC823 /* AgentSessionMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentSessionMonitor.swift; sourceTree = "<group>"; };
@@ -191,6 +206,7 @@
 		9D5F5411861C99699E4B4877 /* rogue-zoomies-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-zoomies-1.png"; sourceTree = "<group>"; };
 		A04FA2D54A3003FF0CCC983B /* rogue-wander-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-wander-2.png"; sourceTree = "<group>"; };
 		A99DEB4F93AF4C6E00E46F58 /* Companion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
+		B10A20D760CB595E19CAA0A1 /* PropSprite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PropSprite.swift; sourceTree = "<group>"; };
 		B5D7BF82357F17EADC8B8F08 /* zara-play-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-play-2.png"; sourceTree = "<group>"; };
 		B7C35F385C4E5DF391DFE5FD /* bean-play-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bean-play-0.png"; sourceTree = "<group>"; };
 		B7D4E2D5EAA19308E5D6132A /* AgentHookInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentHookInstaller.swift; sourceTree = "<group>"; };
@@ -201,10 +217,12 @@
 		BD8761A0C3B0739082B3778F /* PixelImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelImage.swift; sourceTree = "<group>"; };
 		C2271E67BF1889ED68927FD8 /* Behavior.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Behavior.swift; sourceTree = "<group>"; };
 		C36BBD16792ECC8A774DD3C5 /* bean-wander-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bean-wander-1.png"; sourceTree = "<group>"; };
+		C36CE99D15BC618734254D08 /* TrickTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrickTests.swift; sourceTree = "<group>"; };
 		C59238B82E2795DCD1791F9C /* rogue-play-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "rogue-play-1.png"; sourceTree = "<group>"; };
 		C7B0708CB94AE412FD1B0169 /* DogPartyModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogPartyModelTests.swift; sourceTree = "<group>"; };
 		C8C15F97AAA126890268DA0E /* DockTileController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockTileController.swift; sourceTree = "<group>"; };
 		C9540FA83A0BC9CFDABEB68A /* bean-wander-3.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "bean-wander-3.png"; sourceTree = "<group>"; };
+		C958D6177F473D354AF741EC /* Trick.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trick.swift; sourceTree = "<group>"; };
 		CD18D75ADFCFFA8AAD063DC9 /* TranscriptActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptActivityTests.swift; sourceTree = "<group>"; };
 		D48303120097FE91164D1E25 /* SpeechBubbleSpriteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechBubbleSpriteTests.swift; sourceTree = "<group>"; };
 		D525FC751CDBC3F41C0FA752 /* zara-plead-0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "zara-plead-0.png"; sourceTree = "<group>"; };
@@ -235,6 +253,21 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		02013698FBCB3DC8A43D958F /* Tricks */ = {
+			isa = PBXGroup;
+			children = (
+				75064107BEC33A9E85903361 /* FetchBall.swift */,
+				45BEFE0CE9733E1A195FFC92 /* PetEffects.swift */,
+				B10A20D760CB595E19CAA0A1 /* PropSprite.swift */,
+				3B740B21D27B25A68988FEC9 /* PropWindow.swift */,
+				09535DEC691630E6066761B8 /* RubDetector.swift */,
+				6D0056954BF0EC1E797E1507 /* Toss.swift */,
+				27F18C82B21FBBFEDF4A1EC5 /* TreatTally.swift */,
+				C958D6177F473D354AF741EC /* Trick.swift */,
+			);
+			path = Tricks;
+			sourceTree = "<group>";
+		};
 		02B2B6486BA9ACABF79A7B42 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -286,6 +319,7 @@
 				E0B5F34698C9E76B109DF907 /* Pet */,
 				02B2B6486BA9ACABF79A7B42 /* Resources */,
 				972F1DA3FB6C9E8EEEA4A726 /* Roaming */,
+				02013698FBCB3DC8A43D958F /* Tricks */,
 				63D371AFF75DE39ABB4B3BD2 /* UI */,
 			);
 			path = Companion;
@@ -342,6 +376,7 @@
 				D48303120097FE91164D1E25 /* SpeechBubbleSpriteTests.swift */,
 				CD18D75ADFCFFA8AAD063DC9 /* TranscriptActivityTests.swift */,
 				6D68E9A4514EE9F6D3B9B03E /* TranscriptTitleTests.swift */,
+				C36CE99D15BC618734254D08 /* TrickTests.swift */,
 			);
 			path = CompanionTests;
 			sourceTree = "<group>";
@@ -640,24 +675,32 @@
 				57CDFA0B012C984641FE16CE /* DogPartyModel.swift in Sources */,
 				A54AE17202632EC13D3D8D90 /* DogPartyView.swift in Sources */,
 				1D7FB689D71FD056BF8AA8B3 /* DogPartyWindowController.swift in Sources */,
+				B5F74ABBEDA7FD64210A1835 /* FetchBall.swift in Sources */,
 				A00091A9A458EBD51211DB76 /* HookSetupCard.swift in Sources */,
 				D113B96C39F01D63DFDB9186 /* Log.swift in Sources */,
 				DE34A737F19FFC9A78CE7B18 /* MessageBubbleController.swift in Sources */,
 				1CFF929685082E2133EA6CB0 /* OverlayPanel.swift in Sources */,
 				303D26C2CD9CD94EEC0F36A1 /* PartyScene.swift in Sources */,
+				FFEF95B4F6B0C6595F39C2F3 /* PetEffects.swift in Sources */,
 				6F6447676D2B08CA287B3A13 /* PetPortrait.swift in Sources */,
 				BBFA55E25B18DD8F36CA04E3 /* PetRenderer.swift in Sources */,
 				892B28A2946B08F45D0D98AC /* PixelImage.swift in Sources */,
+				F38A21BECFB0ECD6238070B9 /* PropSprite.swift in Sources */,
+				EA429B53B386E4A5CB7720C4 /* PropWindow.swift in Sources */,
 				27B43D4DBBB9DA6DEEA8DF81 /* RoamingController.swift in Sources */,
 				6911471335C4BDAAFFFDDEEE /* RoamingPetView.swift in Sources */,
 				6C2E1B317286289D2F31EA47 /* RoamingWalk.swift in Sources */,
+				7D3FC9C5D25DC9E9E9592088 /* RubDetector.swift in Sources */,
 				A99A507CF82704DE071013FC /* SectionCard.swift in Sources */,
 				EB0B49B40142906F694C4C52 /* SpeechBubbleSprite.swift in Sources */,
 				D56E374337BCA865DDC62E87 /* SpriteLibrary.swift in Sources */,
 				1BA6B5B27200BB9887583D7D /* SpriteManifest.swift in Sources */,
 				8D600935EE920D94735AFB67 /* StatusItemController.swift in Sources */,
+				1BE0E7DF057616CCFBF4CDCB /* Toss.swift in Sources */,
 				94583093B34BBE95F09E0AA2 /* TranscriptActivity.swift in Sources */,
 				AF8ABA74FD4D66118988B3EE /* TranscriptTitle.swift in Sources */,
+				C330DA9DA924C2E0EF3B8308 /* TreatTally.swift in Sources */,
+				8DBCA4A352856875337F4725 /* Trick.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -678,6 +721,7 @@
 				E41C78B9E15160963C97E98F /* SpeechBubbleSpriteTests.swift in Sources */,
 				6548DC44B4592C3EB4059FB4 /* TranscriptActivityTests.swift in Sources */,
 				027F6706210216E873A5BC91 /* TranscriptTitleTests.swift in Sources */,
+				16EF9551E0C40845EBA91F8F /* TrickTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

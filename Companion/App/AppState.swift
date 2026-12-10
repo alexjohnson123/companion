@@ -90,6 +90,18 @@ final class AppState {
         }
     }
 
+    /// The Tricks switched on in Preferences. Persisted; all start on.
+    var tricks: Set<Trick> {
+        didSet {
+            guard tricks != oldValue else { return }
+            Trick.save(tricks, to: defaults)
+            applyTricks()
+        }
+    }
+
+    /// The treats earned today, for the menu to show.
+    private(set) var treats: TreatTally
+
     private static let roamModeKey = "roamMode"
     private static let roamingDogsKey = "roamingDogs"
 
@@ -111,6 +123,8 @@ final class AppState {
     private var roamers: [Companion: any PetRoamer] = [:]
     private let makeRoamer: () -> any PetRoamer
     private let bubble: MessageBubbleController
+    /// The one ball every roaming Pet chases.
+    private let ball = FetchBall()
     private let defaults: UserDefaults
     /// Asking for Accessibility puts a system dialog on screen, so it is a
     /// seam: tests supply a no-op rather than prompting whoever runs them.
@@ -141,6 +155,22 @@ final class AppState {
         // screen or down to nothing.
         let stored = defaults.object(forKey: Self.petScaleKey) as? Int ?? Self.defaultPetScale
         petScale = min(max(stored, Self.petScaleRange.lowerBound), Self.petScaleRange.upperBound)
+        tricks = Trick.load(from: defaults)
+        treats = TreatTally.load(from: defaults)
+        applyTricks()
+        ball.onClick = { [weak self] in
+            guard let self else { return }
+            // Thrown again from where it lies.
+            self.throwBall(from: self.ball.centre)
+        }
+    }
+
+    /// Hands the engine the Tricks that are its to perform, and ends a game
+    /// of fetch that has just been switched off.
+    private func applyTricks() {
+        engine.settles = tricks.contains(.settle)
+        engine.dreams = tricks.contains(.dreams)
+        if !tricks.contains(.fetch) { ball.vanish() }
     }
 
     /// Wires the collaborators together and starts them. Call once, at launch.
@@ -177,7 +207,49 @@ final class AppState {
     /// Shows a Bubble the way a real Agent Session would, for demonstrating
     /// one without waiting for a session to say something.
     func presentSampleBubble() {
-        present("companion — wants to run: git push")
+        present(AgentMessage(text: "companion — wants to run: git push", kind: .waiting))
+    }
+
+    /// The same for a session finishing, which is what earns a treat.
+    func presentSampleTreat() {
+        present(AgentMessage(text: "companion — finished: tests pass", kind: .finished))
+    }
+
+    /// Shows a dream without waiting for one, putting the Pet to sleep first
+    /// if it is up. It stays asleep until the Demo menu lets it go.
+    func showSampleDream() {
+        if engine.behavior != .sleep { engine.pin(.sleep) }
+        engine.dreamNow()
+    }
+
+    // MARK: - Fetch
+
+    /// A ball can only be thrown for Pets that are out on the screen.
+    var canThrowBall: Bool {
+        tricks.contains(.fetch) && habitat == .roaming && roamers.values.contains { $0.petWindow != nil }
+    }
+
+    /// Throws the ball for every roaming Pet to race after. It leaves the
+    /// pointer, or `origin` when it is thrown again from where it lay, and
+    /// lands a short run from the Pets rather than across the screen.
+    func throwBall(from origin: CGPoint? = nil) {
+        guard canThrowBall else { return }
+        let pets = roamers.values.compactMap(\.petWindow)
+        guard let screen = pets.first?.screen ?? NSScreen.main else { return }
+        let middle = CGPoint(
+            x: pets.reduce(0) { $0 + $1.frame.midX } / CGFloat(pets.count),
+            y: pets.reduce(0) { $0 + $1.frame.midY } / CGFloat(pets.count)
+        )
+        // Room for a Pet to stand over the ball, and for the ball to skip on
+        // a little after it lands.
+        let margin = petSide + Toss.roll(forReach: Toss.longestRoll)
+        let target = FetchBall.target(from: origin ?? middle, in: screen.visibleFrame.insetBy(dx: margin, dy: margin))
+        ball.throwBall(
+            from: origin ?? NSEvent.mouseLocation,
+            to: target,
+            unit: petSide / CGFloat(SpriteManifest.bundled.grid)
+        )
+        for roamer in roamers.values { roamer.chase(ball) }
     }
 
     /// What the Pet says while it has your eye. A plea is the Pet asking for
@@ -185,10 +257,15 @@ final class AppState {
     private static let greeting = "hi"
 
     /// Puts a Bubble over the Pet and sets it playing — how an Agent Session's
-    /// message arrives.
-    private func present(_ message: String) {
-        showBubble(message)
+    /// message arrives. A finished task also earns a treat, which the Pet
+    /// under the Bubble eats instead of playing.
+    private func present(_ message: AgentMessage) {
+        showBubble(message.text)
         engine.celebrate()
+        guard message.kind == .finished, tricks.contains(.treats) else { return }
+        treats.earn()
+        treats.save(to: defaults)
+        if habitat == .roaming { bubbleRoamer?.giveTreat() }
     }
 
     /// Puts a Bubble over the Pet, wherever it currently lives. The one path a
@@ -200,8 +277,13 @@ final class AppState {
     /// The roaming window a Bubble rides on: the chosen Companion's, or the
     /// first dog out if the chosen one isn't roaming.
     var bubbleAnchor: NSWindow? {
-        roamers[companion]?.petWindow
-            ?? roamingCompanions.lazy.compactMap { self.roamers[$0]?.petWindow }.first
+        bubbleRoamer?.petWindow
+    }
+
+    /// The Pet under the Bubble.
+    private var bubbleRoamer: (any PetRoamer)? {
+        if let chosen = roamers[companion], chosen.petWindow != nil { return chosen }
+        return roamingCompanions.lazy.compactMap { self.roamers[$0] }.first { $0.petWindow != nil }
     }
 
     /// Redraws every surface that shows the Pet but isn't driven by a tick.
@@ -215,6 +297,7 @@ final class AppState {
     private func applyHabitat() {
         switch habitat {
         case .dock:
+            ball.vanish()
             for roamer in roamers.values { roamer.hide() }
             roamers = [:]
             // Bubbles can only point at the Dock icon with Accessibility
@@ -251,7 +334,8 @@ final class AppState {
                 companion: companion,
                 behavior: engine.behavior,
                 frameIndex: engine.frameIndex,
-                facingRight: engine.facingRight
+                facingRight: engine.facingRight,
+                dream: engine.dream.map { companion.dream($0, age: engine.dreamAge) }
             )
         case .roaming:
             // The SwiftUI pet view re-renders via Observation; only movement is manual.

@@ -2,7 +2,8 @@
 
 A dog is a module with three things in it: `NAME`, a palette `RGB` (one
 character per colour) and `FRAMES`, a dict from behaviour name to a list of
-32x32 character grids. This file holds everything else: the grid the drawn
+32x32 character grids. A fourth, `ANCHORS`, is optional: see `anchors`. This
+file holds everything else: the grid the drawn
 dogs are painted on, the checks a dog has to pass, the PNG export and the
 manifest the app reads. `export.py` runs it over every dog.
 
@@ -176,15 +177,31 @@ def check(name, frames, rgb):
             fail(f"{beh} never touches the ground: lowest row is {lowest}, the ground is {GROUND}")
 
 
-def anchors(frame):
+def anchors(frame, fixed=None):
     """Where things attach to this frame, in grid pixels from the top left.
 
     `nose` is the front of the muzzle: the middle of the rightmost column of
     the dog. `crown` is the top of its head: the middle of the highest row in
     the front half. The app hangs a carried ball off the first and floats
     hearts and thought bubbles off the second.
+
+    That guess is right for a dog in profile. Where it isn't (a head turned
+    to the viewer, a paw reaching past the muzzle), the dog's module names
+    the pixel itself: `ANCHORS = {'zoomies': {'nose': (25, 13)}}` sets it for
+    every frame of that behaviour. `fixed` is that behaviour's entry.
     """
     g = rows(frame)
+    found = guess_anchors(g)
+    for part, (x, y) in (fixed or {}).items():
+        if part not in found:
+            raise SystemExit(f"'{part}' is not an anchor; the anchors are {sorted(found)}")
+        if g[y][x] == '.':
+            raise SystemExit(f"the {part} anchor at {x},{y} is not on the dog")
+        found[part] = [x, y]
+    return found
+
+
+def guess_anchors(g):
     solid = lambda x, y: g[y][x] != '.'
     right = max(x for x in range(N) for y in range(N) if solid(x, y))
     col = [y for y in range(N) if solid(right, y)]
@@ -205,8 +222,12 @@ def png(path, frame, rgb):
     write_png(path, out)
 
 
-def export(name, frames, rgb, out_dir=PETS):
-    """Check one dog, write its frames, and record it in the manifest."""
+def export(name, frames, rgb, out_dir=PETS, fixed=None):
+    """Check one dog, write its frames, and record it in the manifest.
+
+    `fixed` is the dog's `ANCHORS`, if it has any.
+    """
+    fixed = fixed or {}
     check(name, frames, rgb)
     for f in os.listdir(out_dir):
         if f.startswith(name + '-') and f.endswith('.png'):
@@ -218,7 +239,7 @@ def export(name, frames, rgb, out_dir=PETS):
     manifest = json.load(open(path)) if os.path.exists(path) else {}
     manifest['grid'] = N
     manifest['ground'] = GROUND
-    manifest.setdefault('companions', {})[name] = {beh: [anchors(f) for f in cells] for beh, cells in frames.items()}
+    manifest.setdefault('companions', {})[name] = {beh: [anchors(f, fixed.get(beh)) for f in cells] for beh, cells in frames.items()}
     write_manifest(path, manifest)
     print("exported", sum(len(v) for v in frames.values()), name, "frames to", out_dir)
 
@@ -261,10 +282,10 @@ def sheet(path, frames, rgb, zoom=10, cols=4):
     write_png(path, px)
 
 
-def main(name, frames, rgb):
+def main(name, frames, rgb, fixed=None):
     """`python3 <dog>.py` exports that dog; `python3 <dog>.py sheet out.png` draws its contact sheet."""
     if len(sys.argv) > 1 and sys.argv[1] == 'sheet':
         check(name, frames, rgb)
         sheet(sys.argv[2], frames, rgb)
     else:
-        export(name, frames, rgb, sys.argv[1] if len(sys.argv) > 1 else PETS)
+        export(name, frames, rgb, sys.argv[1] if len(sys.argv) > 1 else PETS, fixed)

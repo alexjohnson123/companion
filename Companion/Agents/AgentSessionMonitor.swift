@@ -36,6 +36,19 @@ struct AgentSession: Codable, Equatable, Sendable {
     var pid: Int32?
 }
 
+/// One line worth a Bubble, and what kind of news it is.
+struct AgentMessage: Equatable, Sendable {
+    enum Kind: Sendable {
+        /// A session is blocked on the user.
+        case waiting
+        /// A session finished what it was doing.
+        case finished
+    }
+
+    let text: String
+    let kind: Kind
+}
+
 /// The aggregate Status across all live Agent Sessions. `waiting` wins over
 /// `working`: a session blocked on the user is always the headline.
 enum AgentStatus: Equatable, Sendable {
@@ -70,7 +83,7 @@ final class AgentSessionMonitor {
 
     /// Called with a short user-facing line ("DayOne-Apple ready") whenever a
     /// session transition is worth telling the user about.
-    var onMessage: ((String) -> Void)?
+    var onMessage: ((AgentMessage) -> Void)?
 
     /// Called whenever the aggregate Status changes. The Pet's Behavior is
     /// derived from this, so it fires on the first scan too.
@@ -180,7 +193,7 @@ final class AgentSessionMonitor {
         // Suppress transition messages on the first scan — everything looks
         // "new" then.
         if hasLoadedOnce {
-            for message in Self.messages(from: previous, to: sessions) {
+            for message in Self.events(from: previous, to: sessions) {
                 onMessage?(message)
             }
         }
@@ -191,6 +204,30 @@ final class AgentSessionMonitor {
     /// user, or a working session that just finished. Each says what the
     /// session is actually doing, not just which session it is.
     /// The resolvers are injectable for tests.
+    nonisolated static func events(
+        from previous: [String: AgentSession],
+        to current: [String: AgentSession],
+        labelResolver: (AgentSession) -> String = { label(for: $0) },
+        activityResolver: (AgentSession) -> TranscriptActivity? = {
+            TranscriptActivity.read(atTranscriptPath: $0.transcriptPath)
+        }
+    ) -> [AgentMessage] {
+        var result: [AgentMessage] = []
+        for (id, session) in current {
+            let before = previous[id]
+            if session.state == .waiting, before?.state != .waiting {
+                let asking = waitingPhrase(for: session, activity: activityResolver(session))
+                result.append(AgentMessage(text: "\(labelResolver(session)) — \(asking)", kind: .waiting))
+            } else if session.state == .idle, before?.state == .working {
+                let done = finishedPhrase(for: session, activity: activityResolver(session))
+                let text = done.map { "\(labelResolver(session)) — \($0)" } ?? "\(labelResolver(session)) ready"
+                result.append(AgentMessage(text: text, kind: .finished))
+            }
+        }
+        return result.sorted { $0.text < $1.text }
+    }
+
+    /// The same lines as plain text.
     nonisolated static func messages(
         from previous: [String: AgentSession],
         to current: [String: AgentSession],
@@ -199,18 +236,7 @@ final class AgentSessionMonitor {
             TranscriptActivity.read(atTranscriptPath: $0.transcriptPath)
         }
     ) -> [String] {
-        var result: [String] = []
-        for (id, session) in current {
-            let before = previous[id]
-            if session.state == .waiting, before?.state != .waiting {
-                let asking = waitingPhrase(for: session, activity: activityResolver(session))
-                result.append("\(labelResolver(session)) — \(asking)")
-            } else if session.state == .idle, before?.state == .working {
-                let done = finishedPhrase(for: session, activity: activityResolver(session))
-                result.append(done.map { "\(labelResolver(session)) — \($0)" } ?? "\(labelResolver(session)) ready")
-            }
-        }
-        return result.sorted()
+        events(from: previous, to: current, labelResolver: labelResolver, activityResolver: activityResolver).map(\.text)
     }
 
     /// Bubble label chain: the evolving cmux workspace title the user already

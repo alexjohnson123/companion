@@ -71,7 +71,7 @@ Re-run the export with `cd Scripts/dog-art && python3 export.py rogue`, and rebu
 Every dog is the same three things to the pipeline: a `NAME`, a palette `RGB` and `FRAMES`, a dict from Behavior name to a list of 32×32 character grids. `Scripts/dog-art/kit.py` holds what they share: the grid the drawn dogs are painted on, the PNG export, and the contract every dog is checked against on export.
 
 1. Write `Scripts/dog-art/<name>.py`. For a drawn dog, copy `bean.py` and change the palette and the drawing functions. For a dog cut from a sprite sheet, see `rogue.py`.
-2. Meet the standard set: `wander` × 4, `sit` × 2, `play` × 3, `plead` × 2, and `sleep` × 1 or × 4. `zoomies` × 3 is optional; without it the dog gallops on its walk. Art faces right, stays off the canvas edge, and stands on row 27.
+2. Meet the standard set: `wander` × 4, `sit` × 2, `play` × 3, `plead` × 2, and `sleep` × 1 or × 4. `zoomies` × 3 is optional; without it the dog gallops on its walk. Art faces right, stays off the canvas edge, and stands on row 27. The export works out where each frame's nose and crown are, which is where a carried ball hangs and where hearts and dreams rise from. Look them over on a dog whose head isn't in profile, and where the guess is wrong name the pixel in an `ANCHORS` dict as `rogue.py` does.
 3. Add the name to `DOGS` in `export.py` and run `cd Scripts/dog-art && python3 export.py`. It writes the frames to `Companion/Resources/Pets/` as `<name>-<behavior>-<index>.png` and records the dog in `pets.json`, the manifest the app reads frame counts and anchors from. `python3 export.py sheets <dir>` draws a contact sheet of each dog to look over first.
 4. Add a case to the `Companion` enum with its `displayName`, and run `xcodegen generate`.
 

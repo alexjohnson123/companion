@@ -166,4 +166,4 @@ if __name__ == '__main__':
         render(sys.argv[2] if len(sys.argv) > 2 else 'markings-check.png', out)
     else:
         import kit, rogue
-        kit.main(rogue.NAME, rogue.FRAMES, rogue.RGB)
+        kit.main(rogue.NAME, rogue.FRAMES, rogue.RGB, rogue.ANCHORS)

@@ -19,7 +19,10 @@ struct DogPartyModelTests {
         }
         #expect(seen == DogPartyModel.cycle)
         #expect(model.guests.first?.behavior == .wander, "the cycle didn't wrap back to the start")
-        #expect(Set(DogPartyModel.cycle) == Set(Behavior.allCases), "a Behavior can't be reached at the party")
+        // Settling and stretching are the moment between two of these, not
+        // something a dog is left doing.
+        let lasting = Behavior.allCases.filter { BehaviorEngine.destination(of: $0) == nil }
+        #expect(Set(DogPartyModel.cycle) == Set(lasting), "a Behavior can't be reached at the party")
     }
 
     @Test func oneDogsButtonLeavesTheOthersAlone() throws {

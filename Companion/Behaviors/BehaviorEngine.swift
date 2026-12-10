@@ -48,6 +48,33 @@ final class BehaviorEngine {
     /// rather than a constant only so tests can make it certain either way.
     var zoomiesChance = 0.15
 
+    /// Settle and stretch: with this on, the Pet doesn't flip a switch. It
+    /// turns a few circles before it lies down, and stretches before it sets
+    /// off to work. Only those two changes get a bridge. A Pet that needs you
+    /// still sits at once.
+    var settles = false
+    /// How long each bridge lasts, and how often a settling Pet turns round.
+    nonisolated static let settleTicks = 12
+    nonisolated static let stretchTicks = 12
+    nonisolated static let settleTurnTicks = 4
+    private var bridgeTicksRemaining = 0
+
+    /// Dreams: with this on, some of a sleeping Pet's naps have a dream in
+    /// them. `dream` counts the dreams it has had, and is nil between them;
+    /// each Companion turns the number into something of its own to dream of.
+    var dreams = false
+    private(set) var dream: Int?
+    /// The share of naps that have a dream in them. A variable only so tests
+    /// can make it certain either way.
+    var dreamChance = 0.4
+    /// A dream comes a few seconds into a nap, always before the next plea
+    /// is due, and lasts three seconds.
+    nonisolated static let ticksBeforeDream = 12...32
+    nonisolated static let dreamTicks = 24
+    private var dreamsHad = 0
+    private var ticksUntilDream = 0
+    private var dreamTicksRemaining = 0
+
     private var ticksUntilTurn = 80
     private var ticksUntilStretchEnds = Int.random(in: BehaviorEngine.ticksPerStretch)
     private var ticksUntilPlea = Int.random(in: BehaviorEngine.ticksBetweenPleas)
@@ -91,6 +118,13 @@ final class BehaviorEngine {
     func tick() {
         frameIndex &+= 1
 
+        // A dream runs its course whoever is in charge of the Pet, so one
+        // shown on a Pet held asleep for a demonstration still ends.
+        if dreamTicksRemaining > 0 {
+            dreamTicksRemaining -= 1
+            if dreamTicksRemaining == 0 { dream = nil }
+        }
+
         // These only change `behavior`; the single `onTick` below covers the
         // redraw, so nothing here announces itself separately. A pinned Pet is
         // being demonstrated and holds whatever it was given.
@@ -98,6 +132,11 @@ final class BehaviorEngine {
             if playTicksRemaining > 0 {
                 playTicksRemaining -= 1
                 if playTicksRemaining == 0 {
+                    _ = head(to: Self.behavior(for: status))
+                }
+            } else if bridgeTicksRemaining > 0 {
+                bridgeTicksRemaining -= 1
+                if bridgeTicksRemaining == 0 {
                     _ = adopt(Self.behavior(for: status))
                 }
             } else if pleadTicksRemaining > 0 {
@@ -106,7 +145,13 @@ final class BehaviorEngine {
                     _ = adopt(Self.behavior(for: status))
                     rearmPlea()
                 }
+            } else if behavior == .sleep, dream != nil {
+                // The plea waits its turn: a dog isn't woken mid-dream.
             } else if behavior == .sleep {
+                if ticksUntilDream > 0 {
+                    ticksUntilDream -= 1
+                    if ticksUntilDream == 0 { startDream() }
+                }
                 ticksUntilPlea -= 1
                 if ticksUntilPlea <= 0 {
                     pleadTicksRemaining = Self.pleadTicks
@@ -123,6 +168,11 @@ final class BehaviorEngine {
         }
 
         if behavior == .play || behavior == .hop, frameIndex.isMultiple(of: Self.playTurnTicks) {
+            facingRight.toggle()
+        }
+        // Circling: it turns round every few steps, and an even number of
+        // turns leaves it lying the way it was facing.
+        if behavior == .settle, frameIndex.isMultiple(of: Self.settleTurnTicks) {
             facingRight.toggle()
         }
 
@@ -157,7 +207,59 @@ final class BehaviorEngine {
         // Zoomies are a stretch of the wander, so a Status that still reads
         // as working leaves it to finish rather than snapping back.
         guard !(next == .wander && behavior == .zoomies) else { return }
-        if adopt(next) { onTick?() }
+        // A bridge already on its way there carries on: a second session
+        // starting mid-stretch must not cut the stretch short.
+        if bridgeTicksRemaining > 0, Self.destination(of: behavior) == next { return }
+        if head(to: next) { onTick?() }
+    }
+
+    /// Switches to `next`, by way of a settle or a stretch where one belongs.
+    private func head(to next: Behavior) -> Bool {
+        if settles, let bridge = Self.bridge(from: behavior, to: next) {
+            bridgeTicksRemaining = bridge == .settle ? Self.settleTicks : Self.stretchTicks
+            return adopt(bridge)
+        }
+        bridgeTicksRemaining = 0
+        return adopt(next)
+    }
+
+    /// The bridge between two Behaviors, if that change gets one: circling
+    /// into sleep from anything upright, and a stretch out of it into work.
+    nonisolated static func bridge(from current: Behavior, to next: Behavior) -> Behavior? {
+        switch (current, next) {
+        case (.wander, .sleep), (.zoomies, .sleep), (.sit, .sleep), (.play, .sleep): .settle
+        case (.sleep, .wander), (.plead, .wander): .stretch
+        default: nil
+        }
+    }
+
+    /// Where a bridge leads.
+    nonisolated static func destination(of bridge: Behavior) -> Behavior? {
+        switch bridge {
+        case .settle: .sleep
+        case .stretch: .wander
+        default: nil
+        }
+    }
+
+    /// Ticks since the current dream began; 0 when there is none.
+    var dreamAge: Int {
+        dream == nil ? 0 : Self.dreamTicks - dreamTicksRemaining
+    }
+
+    private func startDream() {
+        dream = dreamsHad
+        dreamsHad += 1
+        dreamTicksRemaining = Self.dreamTicks
+    }
+
+    /// Starts a dream now, for showing one without waiting. Only a sleeping
+    /// Pet dreams.
+    func dreamNow() {
+        guard behavior == .sleep else { return }
+        ticksUntilDream = 0
+        startDream()
+        onTick?()
     }
 
     /// Ends any plea in progress and sets the wait until the next one.
@@ -170,6 +272,7 @@ final class BehaviorEngine {
     func celebrate() {
         guard pinned == nil else { return }
         playTicksRemaining = Self.playTicks
+        bridgeTicksRemaining = 0
         // The play replaces any plea in progress, and the countdown starts
         // over, or a Pet that was about to plead would do it the moment the
         // play ends and its "hi" would cut short the Bubble it was playing for.
@@ -187,6 +290,7 @@ final class BehaviorEngine {
     func pin(_ behavior: Behavior) {
         pinned = behavior
         playTicksRemaining = 0
+        bridgeTicksRemaining = 0
         rearmPlea()
         if adopt(behavior) { onTick?() }
     }
@@ -195,6 +299,7 @@ final class BehaviorEngine {
     func unpin() {
         guard pinned != nil else { return }
         pinned = nil
+        bridgeTicksRemaining = 0
         rearmPlea()
         if adopt(Self.behavior(for: status)) { onTick?() }
     }
@@ -206,6 +311,12 @@ final class BehaviorEngine {
         guard next != behavior else { return false }
         behavior = next
         frameIndex = 0
+        // Each nap decides afresh whether it has a dream in it. Waking for
+        // any reason ends one.
+        dream = nil
+        dreamTicksRemaining = 0
+        ticksUntilDream = next == .sleep && dreams && Double.random(in: 0..<1) < dreamChance
+            ? Int.random(in: Self.ticksBeforeDream) : 0
         return true
     }
 

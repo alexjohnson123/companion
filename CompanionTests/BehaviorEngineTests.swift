@@ -380,4 +380,246 @@ struct BehaviorEngineTests {
             }
         }
     }
+
+    // MARK: - Settle and stretch
+
+    private func settlingEngine() -> BehaviorEngine {
+        let engine = BehaviorEngine()
+        engine.settles = true
+        engine.zoomiesChance = 0
+        return engine
+    }
+
+    @Test func withoutTheTrickNothingIsBridged() {
+        let engine = BehaviorEngine()
+        engine.reflect(.working(count: 1))
+        #expect(engine.behavior == .wander)
+        engine.reflect(.quiet)
+        #expect(engine.behavior == .sleep)
+    }
+
+    @Test func aWakingPetStretchesBeforeItSetsOff() {
+        let engine = settlingEngine()
+        engine.reflect(.working(count: 1))
+        #expect(engine.behavior == .stretch)
+        for _ in 0..<(BehaviorEngine.stretchTicks - 1) { engine.tick() }
+        #expect(engine.behavior == .stretch)
+        engine.tick()
+        #expect(engine.behavior == .wander)
+    }
+
+    @Test func aPetCirclesBeforeItLiesDown() {
+        let engine = settlingEngine()
+        engine.reflect(.working(count: 1))
+        for _ in 0..<BehaviorEngine.stretchTicks { engine.tick() }
+        let facing = engine.facingRight
+
+        engine.reflect(.quiet)
+        #expect(engine.behavior == .settle)
+        var turns = 0
+        var last = engine.facingRight
+        for _ in 0..<(BehaviorEngine.settleTicks - 1) {
+            engine.tick()
+            #expect(engine.behavior == .settle)
+            if engine.facingRight != last { turns += 1 }
+            last = engine.facingRight
+        }
+        engine.tick()
+        #expect(engine.behavior == .sleep)
+        #expect(turns >= 2, "it turns round more than once")
+        #expect(engine.facingRight == facing, "and lies down the way it was facing")
+    }
+
+    @Test func aPetThatNeedsYouSitsAtOnce() {
+        // The sit is the one Behavior that asks something of the user, so no
+        // flourish may come between a blocked session and the Pet showing it.
+        let engine = settlingEngine()
+        engine.reflect(.waiting(count: 1))
+        #expect(engine.behavior == .sit, "from asleep")
+
+        engine.reflect(.working(count: 1))
+        #expect(engine.behavior == .wander, "sitting up needs no stretch")
+        engine.reflect(.quiet)
+        #expect(engine.behavior == .settle)
+        engine.reflect(.waiting(count: 1))
+        #expect(engine.behavior == .sit, "mid-settle")
+
+        engine.reflect(.quiet)
+        for _ in 0..<BehaviorEngine.settleTicks { engine.tick() }
+        engine.reflect(.working(count: 1))
+        #expect(engine.behavior == .stretch)
+        engine.reflect(.waiting(count: 1))
+        #expect(engine.behavior == .sit, "mid-stretch")
+    }
+
+    @Test func moreOfTheSameNewsDoesNotRestartABridge() {
+        let engine = settlingEngine()
+        engine.reflect(.working(count: 1))
+        for _ in 0..<5 { engine.tick() }
+        // A second session starting must not send it back to the top of the
+        // stretch, or a busy morning would keep it stretching for ever.
+        engine.reflect(.working(count: 2))
+        #expect(engine.behavior == .stretch)
+        #expect(engine.frameIndex == 5)
+        for _ in 0..<(BehaviorEngine.stretchTicks - 5) { engine.tick() }
+        #expect(engine.behavior == .wander)
+    }
+
+    @Test func aChangeOfMindMidBridgeGoesStraightThere() {
+        let engine = settlingEngine()
+        engine.reflect(.working(count: 1))
+        for _ in 0..<BehaviorEngine.stretchTicks { engine.tick() }
+        engine.reflect(.quiet)
+        #expect(engine.behavior == .settle)
+        // Work arrives while it is still circling: it just walks on.
+        engine.reflect(.working(count: 1))
+        #expect(engine.behavior == .wander)
+        for _ in 0..<(BehaviorEngine.settleTicks * 2) { engine.tick() }
+        #expect(engine.behavior == .wander, "the abandoned settle must not put it to sleep later")
+    }
+
+    @Test func aPetSettlesAfterCelebratingAFinishedTask() {
+        // The usual way to end up asleep: the last session finishes, the Pet
+        // plays for the Bubble, and then there is nothing left to do.
+        let engine = settlingEngine()
+        engine.reflect(.working(count: 1))
+        for _ in 0..<BehaviorEngine.stretchTicks { engine.tick() }
+        engine.reflect(.quiet)
+        engine.celebrate()
+        #expect(engine.behavior == .play)
+        for _ in 0..<BehaviorEngine.playTicks { engine.tick() }
+        #expect(engine.behavior == .settle)
+        for _ in 0..<BehaviorEngine.settleTicks { engine.tick() }
+        #expect(engine.behavior == .sleep)
+    }
+
+    @Test func aBubbleCutsABridgeShort() {
+        let engine = settlingEngine()
+        engine.reflect(.working(count: 1))
+        engine.celebrate()
+        #expect(engine.behavior == .play)
+        for _ in 0..<BehaviorEngine.playTicks { engine.tick() }
+        #expect(engine.behavior == .wander, "the play, not a leftover stretch, decides when it sets off")
+    }
+
+    @Test func theBridgesAreOnlyTheTwo() {
+        for from in Behavior.allCases {
+            for to in Behavior.allCases {
+                guard let bridge = BehaviorEngine.bridge(from: from, to: to) else { continue }
+                #expect(BehaviorEngine.destination(of: bridge) == to)
+                #expect(to == .sleep || to == .wander)
+            }
+            #expect(BehaviorEngine.bridge(from: from, to: .sit) == nil)
+        }
+    }
+
+    // MARK: - Dreams
+
+    private func dreamingEngine(chance: Double = 1) -> BehaviorEngine {
+        let engine = BehaviorEngine()
+        engine.dreams = true
+        engine.dreamChance = chance
+        engine.reflect(.working(count: 1))
+        engine.reflect(.quiet)
+        return engine
+    }
+
+    @Test func aNapWithADreamInItShowsOneAndWakesFromIt() {
+        let engine = dreamingEngine()
+        #expect(engine.dream == nil, "it doesn't dream the moment it lies down")
+        var started: Int?
+        for tick in 1...BehaviorEngine.ticksBeforeDream.upperBound {
+            engine.tick()
+            if engine.dream != nil {
+                started = tick
+                break
+            }
+        }
+        let start = try! #require(started)
+        #expect(BehaviorEngine.ticksBeforeDream.contains(start))
+        #expect(engine.behavior == .sleep)
+        #expect(engine.dreamAge == 0)
+
+        for age in 1..<BehaviorEngine.dreamTicks {
+            engine.tick()
+            #expect(engine.dream != nil)
+            #expect(engine.dreamAge == age)
+            #expect(engine.behavior == .sleep, "nothing wakes it mid-dream")
+        }
+        engine.tick()
+        #expect(engine.dream == nil)
+        #expect(engine.behavior == .sleep)
+    }
+
+    @Test func aPleaWaitsForTheDreamToEnd() {
+        // The longest a dreamless nap can go without a plea. With a dream in
+        // it the plea is put off by the dream's length, never dropped.
+        let engine = dreamingEngine()
+        var pleaded: Int?
+        var dreamedFor = 0
+        for tick in 1...(BehaviorEngine.ticksBetweenPleas.upperBound + BehaviorEngine.dreamTicks + 1) {
+            engine.tick()
+            if engine.dream != nil {
+                dreamedFor += 1
+                #expect(engine.behavior == .sleep)
+            }
+            if engine.behavior == .plead {
+                pleaded = tick
+                break
+            }
+        }
+        #expect(dreamedFor == BehaviorEngine.dreamTicks)
+        #expect(pleaded != nil, "it still asks for something to do")
+    }
+
+    @Test func noDreamsWithoutTheTrickOrTheLuck() {
+        let unlucky = dreamingEngine(chance: 0)
+        let switchedOff = BehaviorEngine()
+        switchedOff.dreamChance = 1
+        switchedOff.reflect(.working(count: 1))
+        switchedOff.reflect(.quiet)
+        for _ in 0..<200 {
+            unlucky.tick()
+            switchedOff.tick()
+            #expect(unlucky.dream == nil)
+            #expect(switchedOff.dream == nil)
+        }
+    }
+
+    @Test func wakingEndsADream() {
+        let engine = dreamingEngine()
+        engine.dreamNow()
+        #expect(engine.dream != nil)
+        engine.reflect(.working(count: 1))
+        #expect(engine.dream == nil)
+        #expect(engine.dreamAge == 0)
+    }
+
+    @Test func eachDreamIsTheNextOne() {
+        let engine = dreamingEngine()
+        engine.dreamNow()
+        let first = try! #require(engine.dream)
+        for _ in 0..<BehaviorEngine.dreamTicks { engine.tick() }
+        engine.dreamNow()
+        #expect(engine.dream == first + 1)
+    }
+
+    @Test func onlyASleepingPetDreams() {
+        let engine = BehaviorEngine()
+        engine.dreams = true
+        engine.reflect(.working(count: 1))
+        engine.dreamNow()
+        #expect(engine.dream == nil)
+    }
+
+    @Test func aDreamShownOnAPetHeldAsleepStillEnds() {
+        let engine = BehaviorEngine()
+        engine.reflect(.working(count: 1))
+        engine.pin(.sleep)
+        engine.dreamNow()
+        #expect(engine.dream != nil)
+        for _ in 0..<BehaviorEngine.dreamTicks { engine.tick() }
+        #expect(engine.dream == nil)
+        #expect(engine.behavior == .sleep, "still held")
+    }
 }

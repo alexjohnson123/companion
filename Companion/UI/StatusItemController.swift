@@ -42,6 +42,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let status = NSMenuItem(title: state.agents.status.summary, action: nil, keyEquivalent: "")
         status.isEnabled = false
         menu.addItem(status)
+        if state.tricks.contains(.treats) {
+            let treats = NSMenuItem(title: Self.treatsLine(state.treats.count()), action: nil, keyEquivalent: "")
+            treats.isEnabled = false
+            menu.addItem(treats)
+        }
         menu.addItem(.separator())
 
         let habitat = NSMenuItem(
@@ -51,6 +56,18 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         )
         habitat.target = self
         menu.addItem(habitat)
+
+        if state.tricks.contains(.fetch) {
+            // Greyed out in the Dock: there is nowhere to throw it.
+            let fetch = NSMenuItem(
+                title: "Throw a Ball",
+                action: state.canThrowBall ? #selector(throwBall) : nil,
+                keyEquivalent: ""
+            )
+            fetch.target = self
+            fetch.isEnabled = state.canThrowBall
+            menu.addItem(fetch)
+        }
 
         let party = NSMenuItem(title: "Dog party!", action: #selector(showParty), keyEquivalent: "")
         party.target = self
@@ -95,6 +112,16 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let bubble = NSMenuItem(title: "Show a Bubble", action: #selector(showSampleBubble), keyEquivalent: "")
         bubble.target = self
         menu.addItem(bubble)
+        if state.tricks.contains(.treats) {
+            let treat = NSMenuItem(title: "Give a Treat", action: #selector(showSampleTreat), keyEquivalent: "")
+            treat.target = self
+            menu.addItem(treat)
+        }
+        if state.tricks.contains(.dreams) {
+            let dream = NSMenuItem(title: "Show a Dream", action: #selector(showSampleDream), keyEquivalent: "")
+            dream.target = self
+            menu.addItem(dream)
+        }
 
         menu.addItem(.separator())
         let live = NSMenuItem(title: "Follow My Sessions", action: #selector(unpinBehavior), keyEquivalent: "")
@@ -118,6 +145,27 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     @objc private func showSampleBubble() {
         state?.presentSampleBubble()
+    }
+
+    @objc private func showSampleTreat() {
+        state?.presentSampleTreat()
+    }
+
+    @objc private func showSampleDream() {
+        state?.showSampleDream()
+    }
+
+    @objc private func throwBall() {
+        state?.throwBall()
+    }
+
+    /// The day's treats, as the menu says it.
+    static func treatsLine(_ count: Int) -> String {
+        switch count {
+        case 0: "No treats yet today"
+        case 1: "1 treat today"
+        default: "\(count) treats today"
+        }
     }
 
     @objc private func toggleHabitat() {

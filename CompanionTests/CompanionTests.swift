@@ -105,6 +105,41 @@ struct CompanionTests {
         }
     }
 
+    @Test func everyBehaviorHasSomewhereToHangThings() {
+        // Hearts, dreams and a carried ball are placed off the frame that is
+        // showing, borrowed art included, on every tick.
+        let grid = SpriteManifest.bundled.grid
+        for companion in Companion.allCases {
+            for behavior in Behavior.allCases {
+                for tick in 0..<24 {
+                    guard let anchors = companion.anchors(for: behavior, frameIndex: tick) else {
+                        Issue.record("\(companion) \(behavior) has no anchors on tick \(tick)")
+                        continue
+                    }
+                    #expect(anchors.nose.x > grid / 2, "\(companion) \(behavior): the nose is at the front")
+                    #expect(anchors.crown.x >= grid / 2, "\(companion) \(behavior): so is the head")
+                    #expect(anchors.crown.y <= anchors.nose.y, "\(companion) \(behavior): the crown is above the nose")
+                }
+            }
+        }
+    }
+
+    @Test func aStretchIsThePlayBowHeld() throws {
+        #expect(SpriteLibrary.stretchPoses.count == BehaviorEngine.stretchTicks)
+        #expect(SpriteLibrary.stretchPoses.first == 0)
+        #expect(SpriteLibrary.stretchPoses.last == 0)
+        for companion in Companion.allCases {
+            for tick in 0..<BehaviorEngine.stretchTicks {
+                let pose = SpriteLibrary.pose(companion: companion, behavior: .stretch, frameIndex: tick)
+                #expect(pose.art == .play)
+                #expect(pose.index == SpriteLibrary.stretchPoses[tick])
+            }
+            // Circling is the walk, a frame a tick.
+            #expect(SpriteLibrary.pose(companion: companion, behavior: .settle, frameIndex: 3).art == .wander)
+            #expect(SpriteLibrary.pose(companion: companion, behavior: .settle, frameIndex: 3).index == 3)
+        }
+    }
+
     private func bitmap(named name: String) throws -> NSBitmapImageRep {
         let image = try #require(Bundle(for: BehaviorEngine.self).image(forResource: name), "missing \(name).png")
         let cgImage = try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))

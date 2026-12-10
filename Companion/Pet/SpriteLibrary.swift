@@ -34,6 +34,33 @@ enum SpriteLibrary {
     /// its head.
     static let hopOffsets: [CGFloat] = [0, 0, -46, -58, -40]
 
+    /// Which frame of the play bow a stretch shows on each of its ticks:
+    /// down into the bow, rump up and held, then back out of it.
+    nonisolated static let stretchPoses = [0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0]
+
+    /// Which bundled frame a Behavior shows on a given tick: the art it draws
+    /// from, and the index into that art.
+    nonisolated static func pose(companion: Companion, behavior: Behavior, frameIndex: Int) -> (art: Behavior, index: Int) {
+        let art = companion.artBehavior(for: behavior)
+        let frames = max(companion.frameCount(for: behavior), 1)
+        let step = frameIndex / Companion.ticksPerFrame(for: behavior)
+        var pose = step % frames
+        // Zoomies on borrowed walk art: alternate the walk's two full strides
+        // (frames 0 and 2 in the drawn dogs' WALK tables; 1 and 3 are the
+        // passing poses between them) on every tick, which doubles the walk's
+        // cadence. A tick is the fastest a frame can change,
+        // so this is as quick as the legs can go without frames of their own,
+        // and without it the feet slide while the dog covers three times the
+        // ground.
+        if behavior == .zoomies, art == .wander, frames == 4 {
+            pose = step.isMultiple(of: 2) ? 0 : 2
+        }
+        if behavior == .stretch, art == .play, frames == 3 {
+            pose = stretchPoses[frameIndex % stretchPoses.count]
+        }
+        return (art, pose)
+    }
+
     /// `frameIndex` is the engine's raw tick counter; how long each frame is
     /// held is the Behavior's business. `lift` raises the dog by that many
     /// canvas points on top of anything the Behavior does, for a Habitat's
@@ -47,17 +74,7 @@ enum SpriteLibrary {
     ) -> NSImage? {
         let frames = max(companion.frameCount(for: behavior), 1)
         let step = frameIndex / Companion.ticksPerFrame(for: behavior)
-        var pose = step % frames
-        // Zoomies on borrowed walk art: alternate the walk's two full strides
-        // (frames 0 and 2 in the drawn dogs' WALK tables; 1 and 3 are the
-        // passing poses between them) on every tick, which doubles the walk's
-        // cadence. A tick is the fastest a frame can change,
-        // so this is as quick as the legs can go without frames of their own,
-        // and without it the feet slide while the dog covers three times the
-        // ground.
-        if behavior == .zoomies, companion.artBehavior(for: .zoomies) == .wander, frames == 4 {
-            pose = step.isMultiple(of: 2) ? 0 : 2
-        }
+        let pose = pose(companion: companion, behavior: behavior, frameIndex: frameIndex).index
         // A Behavior with one bundled frame would otherwise sit perfectly
         // still, which reads as frozen rather than resting.
         let motion: CGFloat = if behavior == .hop {

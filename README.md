@@ -15,6 +15,8 @@ than a redraw.
 Three more dogs are bundled alongside him — **Zara**, **Bean** and **Yeti** —
 drawn from scratch in the same style. All of them are selectable in Preferences.
 
+The dogs also have a few tricks, each with its own switch in Preferences: rub the pointer over one for hearts, throw a ball from the menu bar for them to race after, watch what they dream about, and see a bone drop each time a session finishes a task.
+
 ## Install
 
 You need a Mac on macOS 26 (Tahoe) or later, and Xcode from the App Store (open it once after installing so it can finish setting up).

@@ -48,5 +48,9 @@ def frames():
 
 FRAMES = frames()
 
+# He runs with his head turned to the viewer, so the rightmost pixel of the
+# frame is an ear or a paw. This is his mouth, where a carried ball hangs.
+ANCHORS = {'zoomies': {'nose': (25, 13)}}
+
 if __name__ == '__main__':
-    main(NAME, FRAMES, RGB)
+    main(NAME, FRAMES, RGB, ANCHORS)

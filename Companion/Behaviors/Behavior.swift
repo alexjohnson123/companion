@@ -21,6 +21,13 @@ enum Behavior: String, CaseIterable, Sendable {
     /// for a few seconds before dozing off again. Also self-managed rather
     /// than derived.
     case plead
+    /// Turning a few circles on the spot before lying down. A bridge into
+    /// sleep rather than a state of its own: it only shows with the Settle
+    /// and stretch Trick on, and lasts a second or two.
+    case settle
+    /// A stretch on getting up to go to work: the play bow, held. The bridge
+    /// out of sleep, shown under the same Trick.
+    case stretch
 
     /// Named by what it shows, for the demo menu.
     var displayName: String {
@@ -32,6 +39,8 @@ enum Behavior: String, CaseIterable, Sendable {
         case .play: "Playing"
         case .hop: "Hopping"
         case .plead: "Pleading"
+        case .settle: "Settling down"
+        case .stretch: "Stretching"
         }
     }
 

@@ -14,6 +14,43 @@ struct RoamingWalkTests {
         }
     }
 
+    @Test func aPetGoingSomewhereGoesStraightThereAndStops() {
+        var walk = RoamingWalk(position: CGPoint(x: 100, y: 100), angle: 2)
+        let target = CGPoint(x: 400, y: 500)
+        var ticks = 0
+        var last = walk.position.distance(to: target)
+        while !walk.head(toward: target, pace: 2, in: bounds) {
+            ticks += 1
+            let away = walk.position.distance(to: target)
+            #expect(abs((last - away) - RoamingWalk.speed * 2) < 0.001, "every stride is a full one, straight at it")
+            last = away
+            #expect(ticks < 500)
+        }
+        #expect(walk.position == target)
+        #expect(ticks == Int((500 / (RoamingWalk.speed * 2)).rounded(.up)) - 1)
+        // Already there: it stays put.
+        let still = walk.head(toward: target, pace: 2, in: bounds)
+        #expect(still)
+        #expect(walk.position == target)
+    }
+
+    @Test func aPetHeadingSomewhereFacesIt() {
+        var walk = RoamingWalk(position: CGPoint(x: 600, y: 300), angle: 0)
+        _ = walk.head(toward: CGPoint(x: 100, y: 320), pace: 1, in: bounds)
+        #expect(!walk.facingRight)
+        _ = walk.head(toward: CGPoint(x: 900, y: 320), pace: 1, in: bounds)
+        #expect(walk.facingRight)
+    }
+
+    @Test func aTargetOffTheScreenIsReachedAtItsEdge() {
+        // A ball brought back to a pointer up in the menu bar.
+        var walk = RoamingWalk(position: CGPoint(x: 600, y: 700), angle: 0)
+        let target = CGPoint(x: 620, y: 2000)
+        var ticks = 0
+        while !walk.head(toward: target, pace: 3, in: bounds), ticks < 500 { ticks += 1 }
+        #expect(walk.position == CGPoint(x: 620, y: bounds.maxY))
+    }
+
     @Test func theWalkCoversBothAxes() {
         // The whole point: a Pet that only changed x paced one horizontal line.
         let start = RoamingWalk(position: CGPoint(x: 100, y: 100), angle: .pi / 4)

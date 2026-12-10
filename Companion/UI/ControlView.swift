@@ -15,6 +15,7 @@ struct ControlView: View {
                 HookSetupCard()
                 CompanionCarousel(state: state)
                 RoamingCard(state: state)
+                TricksCard(state: state)
                 SizeCard(state: state)
             }
             .padding(20)
@@ -273,6 +274,47 @@ private struct RoamingCard: View {
                     state.roamingDogs.insert(companion)
                 } else {
                     state.roamingDogs.remove(companion)
+                }
+            }
+        )
+    }
+}
+
+// MARK: - Tricks
+
+/// The optional fun, each with its own switch.
+private struct TricksCard: View {
+    @Bindable var state: AppState
+
+    var body: some View {
+        SectionCard(title: "Tricks", systemImage: "sparkles") {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Trick.allCases, id: \.self) { trick in
+                    Toggle(isOn: isOn(trick)) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(trick.title)
+                            Text(trick.caption)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                }
+            }
+        }
+    }
+
+    private func isOn(_ trick: Trick) -> Binding<Bool> {
+        Binding(
+            get: { state.tricks.contains(trick) },
+            set: { on in
+                if on {
+                    state.tricks.insert(trick)
+                } else {
+                    state.tricks.remove(trick)
                 }
             }
         )

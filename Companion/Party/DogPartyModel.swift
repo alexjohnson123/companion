@@ -29,6 +29,8 @@ struct PartyMotion: Equatable {
 @Observable
 final class DogPartyModel {
     /// The order a dog's button steps through, starting where every dog does.
+    /// The settle and the stretch are left out: they are the moment between
+    /// two of these rather than something a dog is left doing.
     static let cycle: [Behavior] = [.wander, .zoomies, .play, .hop, .sit, .plead, .sleep]
 
     /// How far a walking dog strays from the middle of its patch, and how
@@ -96,6 +98,8 @@ final class DogPartyModel {
         case .sit: "Sit"
         case .plead: "Plead"
         case .sleep: "Sleep"
+        case .settle: "Settle"
+        case .stretch: "Stretch"
         }
     }
 }

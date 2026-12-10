@@ -55,6 +55,21 @@ struct AgentSessionMonitorTests {
         #expect(messages == ["repo ready", "repo — needs you"])
     }
 
+    @Test func eachMessageSaysWhatKindOfNewsItIs() {
+        // A finished task earns the Pet a treat; a session asking for
+        // something does not. The text alone can't be relied on to tell them
+        // apart, since both carry whatever the session last said.
+        let events = AgentSessionMonitor.events(
+            from: ["a": session(.working), "b": session(.working)],
+            to: ["a": session(.waiting), "b": session(.idle)],
+            activityResolver: { _ in nil }
+        )
+        #expect(events == [
+            AgentMessage(text: "repo ready", kind: .finished),
+            AgentMessage(text: "repo — needs you", kind: .waiting),
+        ])
+    }
+
     @Test func labelChainPrefersCmuxThenTranscriptThenFolder() {
         var subject = session(.idle)
         subject.workspace = "ws-1"

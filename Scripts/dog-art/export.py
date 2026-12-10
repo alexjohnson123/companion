@@ -5,8 +5,9 @@
     python3 export.py sheets DIR   a contact sheet of each dog, for eyeballing
 
 Adding a dog: write `<name>.py` with NAME, RGB and FRAMES (copy bean.py for a
-drawn dog), add it to DOGS below, run this, then add the case to the
-`Companion` enum in the app. `kit.py` has the contract the art must meet.
+drawn dog; ANCHORS is optional), add it to DOGS below, run this, then add the
+case to the `Companion` enum in the app. `kit.py` has the contract the art
+must meet.
 """
 import importlib, sys
 import kit
@@ -23,4 +24,4 @@ if __name__ == '__main__':
     else:
         for name in args or DOGS:
             dog = importlib.import_module(name)
-            kit.export(dog.NAME, dog.FRAMES, dog.RGB)
+            kit.export(dog.NAME, dog.FRAMES, dog.RGB, fixed=getattr(dog, 'ANCHORS', None))

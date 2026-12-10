@@ -51,7 +51,9 @@ enum Companion: String, CaseIterable, Codable, Sendable {
     /// between the two.
     static func ticksPerFrame(for behavior: Behavior) -> Int {
         switch behavior {
-        case .wander, .zoomies: 1
+        // The settle is the walk, turned on the spot; the stretch holds its
+        // poses by a table of its own in `SpriteLibrary`.
+        case .wander, .zoomies, .settle, .stretch: 1
         case .play, .hop: 2
         case .sit, .sleep, .plead: 3
         }
@@ -67,8 +69,8 @@ enum Companion: String, CaseIterable, Codable, Sendable {
     func artBehavior(for behavior: Behavior) -> Behavior {
         guard ownFrameCount(for: behavior) == 0 else { return behavior }
         switch behavior {
-        case .play, .zoomies: return .wander
-        case .hop: return .play
+        case .play, .zoomies, .settle: return .wander
+        case .hop, .stretch: return artBehavior(for: .play)
         case .plead: return .sit
         default: return behavior
         }
@@ -80,6 +82,26 @@ enum Companion: String, CaseIterable, Codable, Sendable {
         let source = artBehavior(for: behavior)
         let frames = max(frameCount(for: source), 1)
         return "\(rawValue)-\(source.rawValue)-\(index % frames)"
+    }
+
+    /// What this Companion dreams of, in the order the dreams come round.
+    /// Each dog leads with something of its own; the ball, the bone and your
+    /// pointer are everyone's.
+    var dreams: [PropSprite] {
+        switch self {
+        case .rogue: [.stick, .ball, .pointer, .bone]
+        case .zara: [.sausage, .pointer, .bone, .ball]
+        case .bean: [.mail, .bone, .pointer, .ball]
+        case .yeti: [.sheep, .ball, .pointer, .bone]
+        }
+    }
+
+    /// Where things attach to the frame `behavior` shows on tick
+    /// `frameIndex`, facing right as drawn. Nil only if the art is missing.
+    func anchors(for behavior: Behavior, frameIndex: Int) -> FrameAnchors? {
+        let pose = SpriteLibrary.pose(companion: self, behavior: behavior, frameIndex: frameIndex)
+        let frames = SpriteManifest.bundled.frames(for: self, pose.art)
+        return frames.indices.contains(pose.index) ? frames[pose.index] : nil
     }
 
     // MARK: - Persistence

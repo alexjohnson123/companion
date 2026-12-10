@@ -13,15 +13,19 @@ final class RecordingTile: PetTileRendering {
     }
 
     private(set) var frames: [Frame] = []
+    /// The dream drawn with each frame; nil when there was none.
+    private(set) var dreams: [Dream?] = []
     private(set) var clearCount = 0
 
     func render(
         companion: Companion,
         behavior: Behavior,
         frameIndex: Int,
-        facingRight: Bool
+        facingRight: Bool,
+        dream: Dream?
     ) {
         frames.append(Frame(companion: companion, behavior: behavior, frameIndex: frameIndex))
+        dreams.append(dream)
     }
 
     func clear() {
@@ -99,6 +103,8 @@ struct AppStateTests {
             tile: tile,
             defaults: try makeDefaults("AppStateTests.status")
         )
+        // Without the flourishes, so each Status reads straight through.
+        state.tricks.remove(.settle)
         state.start()
         defer { state.stop() }
 
@@ -111,6 +117,126 @@ struct AppStateTests {
 
         state.agents.onStatusChange?(.quiet)
         #expect(state.engine.behavior == .sleep)
+    }
+
+    // MARK: - Tricks
+
+    @Test func tricksStartOnAndReachTheEngine() throws {
+        let defaults = try makeDefaults("AppStateTests.tricks")
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: defaults)
+        #expect(state.tricks == Set(Trick.allCases))
+        #expect(state.engine.settles)
+        #expect(state.engine.dreams)
+
+        state.tricks.remove(.settle)
+        state.tricks.remove(.dreams)
+        #expect(!state.engine.settles)
+        #expect(!state.engine.dreams)
+
+        // And the choice is still there after a relaunch.
+        let relaunched = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: defaults)
+        #expect(relaunched.tricks == Set(Trick.allCases).subtracting([.settle, .dreams]))
+        #expect(!relaunched.engine.settles)
+    }
+
+    @Test func aStatusChangeIsBridgedWhenTheTrickIsOn() throws {
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: try makeDefaults("AppStateTests.bridge"))
+        state.start()
+        defer { state.stop() }
+        state.agents.onStatusChange?(.working(count: 1))
+        #expect(state.engine.behavior == .stretch)
+        state.agents.onStatusChange?(.waiting(count: 1))
+        #expect(state.engine.behavior == .sit)
+    }
+
+    @Test func aFinishedTaskEarnsATreatForThePetUnderTheBubble() throws {
+        let log = RoamerLog()
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: try makeDefaults("AppStateTests.treat"), roamers: log)
+        state.companion = .bean
+        state.roamMode = .checked
+        state.roamingDogs = [.rogue, .bean]
+        state.habitat = .roaming
+        state.start()
+        defer { state.stop() }
+
+        state.agents.onMessage?(AgentMessage(text: "repo — wants to run: ls", kind: .waiting))
+        #expect(state.treats.count() == 0, "asking for something is not finishing something")
+        #expect(log.roamers.allSatisfy { $0.treats == 0 })
+
+        state.agents.onMessage?(AgentMessage(text: "repo — finished", kind: .finished))
+        #expect(state.treats.count() == 1)
+        let bean = try #require(log.roamers.first { $0.companion == .bean })
+        let rogue = try #require(log.roamers.first { $0.companion == .rogue })
+        #expect(bean.treats == 1)
+        #expect(rogue.treats == 0, "one treat, for the dog the Bubble is over")
+        #expect(state.engine.behavior == .play, "the others still play for the Bubble")
+    }
+
+    @Test func aTreatInTheDockIsCountedAndRemembered() throws {
+        let defaults = try makeDefaults("AppStateTests.treatDock")
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: defaults)
+        state.start()
+        state.agents.onMessage?(AgentMessage(text: "repo — finished", kind: .finished))
+        state.agents.onMessage?(AgentMessage(text: "repo — finished", kind: .finished))
+        state.stop()
+        #expect(state.treats.count() == 2)
+        let relaunched = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: defaults)
+        #expect(relaunched.treats.count() == 2)
+    }
+
+    @Test func noTreatsWithTheTrickOff() throws {
+        let log = RoamerLog()
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: try makeDefaults("AppStateTests.noTreat"), roamers: log)
+        state.tricks.remove(.treats)
+        state.habitat = .roaming
+        state.start()
+        defer { state.stop() }
+        state.agents.onMessage?(AgentMessage(text: "repo — finished", kind: .finished))
+        #expect(state.treats.count() == 0)
+        #expect(log.roamers.allSatisfy { $0.treats == 0 })
+        #expect(state.engine.behavior == .play, "it still plays for the Bubble")
+    }
+
+    @Test func aBallCanOnlyBeThrownForPetsOnTheScreen() throws {
+        let log = RoamerLog()
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: try makeDefaults("AppStateTests.fetch"), roamers: log)
+        #expect(!state.canThrowBall, "nobody to chase it in the Dock")
+        state.throwBall()
+        state.habitat = .roaming
+        #expect(state.canThrowBall)
+        state.tricks.remove(.fetch)
+        #expect(!state.canThrowBall)
+        state.throwBall()
+        #expect(log.roamers.allSatisfy { $0.chases == 0 })
+    }
+
+    @Test func theDockTileShowsTheDream() throws {
+        let tile = RecordingTile()
+        let state = makeState(directory: try makeSpool(), tile: tile, defaults: try makeDefaults("AppStateTests.dream"))
+        state.companion = .yeti
+        state.start()
+        defer { state.stop() }
+        #expect(tile.dreams.last == .some(nil))
+
+        state.showSampleDream()
+        let dream = try #require(tile.dreams.last ?? nil)
+        #expect(dream.icon == Companion.yeti.dreams[0])
+        #expect(state.engine.behavior == .sleep)
+
+        for _ in 0..<BehaviorEngine.dreamTicks { state.engine.tick() }
+        #expect(tile.dreams.last == .some(nil), "and goes back to the z's after")
+    }
+
+    @Test func showingADreamPutsAnAwakePetToSleepFirst() throws {
+        let state = makeState(directory: try makeSpool(), tile: RecordingTile(), defaults: try makeDefaults("AppStateTests.dreamAwake"))
+        state.tricks.remove(.settle)
+        state.start()
+        defer { state.stop() }
+        state.agents.onStatusChange?(.working(count: 1))
+        state.showSampleDream()
+        #expect(state.engine.behavior == .sleep)
+        #expect(state.engine.dream != nil)
+        #expect(state.engine.pinned == .sleep)
     }
 
     @Test func leavingTheDockClearsTheTile() throws {
@@ -309,6 +435,10 @@ final class RoamerLog {
         func hide() { hidden = true }
         var petWindow: NSWindow? { hidden ? nil : window }
         func step(engine: BehaviorEngine) {}
+        private(set) var chases = 0
+        private(set) var treats = 0
+        func chase(_ ball: FetchBall) { chases += 1 }
+        func giveTreat() { treats += 1 }
     }
 
     private(set) var roamers: [Roamer] = []
