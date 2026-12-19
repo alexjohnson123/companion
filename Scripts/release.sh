@@ -83,10 +83,14 @@ gh release create "$TAG" "$ZIP" "$INSTALLER_ZIP" \
     --repo "$REPO" \
     --target main \
     --title "Companion $VERSION" \
-    --notes "**Easiest:** download \`Companion-Installer.zip\`, unzip it, and double-click \`Install.command\`. It copies the app into Applications in a way macOS will open and starts it. If macOS won't run \`Install.command\` itself, right-click it and choose **Open**.
+    --notes "**Easiest:** paste this into Terminal. It downloads the app, puts it in Applications, connects it to Claude Code and Codex, and starts it:
 
-**Or by hand:** download \`Companion.zip\`, unzip, and drag \`Companion.app\` into Applications. macOS refuses the first launch, because the app is signed ad-hoc rather than notarised, so approve it in **System Settings → Privacy & Security → Open Anyway**.
+\`\`\`sh
+curl -fsSL https://raw.githubusercontent.com/$REPO/main/Scripts/install.sh | bash
+\`\`\`
 
-Then click the Pet in your menu bar → **Preferences… → Set up agent hooks**, and restart Claude Code so the hooks load.
+**Or by hand:** download \`Companion.zip\`, unzip, and drag \`Companion.app\` into Applications. macOS refuses the first launch, because the app is signed ad-hoc rather than notarised, so approve it once in **System Settings → Privacy & Security → Open Anyway**. Then click the Pet in your menu bar → **Preferences… → Set up agent hooks**.
 
-Requires macOS 26 or later. Nothing is compiled on your machine."
+\`Companion-Installer.zip\` is the same app with a double-clickable \`Install.command\` beside it. macOS may ask you to approve that the same way.
+
+Restart Claude Code afterwards so the hooks load. Requires macOS 26 or later. Nothing is compiled on your machine."

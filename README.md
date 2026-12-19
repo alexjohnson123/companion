@@ -19,9 +19,36 @@ The dogs also have a few tricks, each with its own switch in Preferences: rub th
 
 ## Install
 
-You need a Mac on macOS 26 (Tahoe) or later, and Xcode from the App Store (open it once after installing so it can finish setting up).
+You need a Mac on macOS 26 (Tahoe) or later. Nothing else: no Xcode and no Apple or GitHub account.
 
-The repository is private, so the owner has to invite your GitHub account first. Accept the invite from the email GitHub sends, then:
+Paste this into Terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alexjohnson123/companion/main/Scripts/install.sh | bash
+```
+
+That downloads the latest release, puts it in Applications, connects it to Claude Code (and Codex, if you have it), and starts it. The dog appears in your menu bar. **Restart any Claude Code sessions you have open** so they start reporting to it.
+
+To update later, run it again with `--update`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alexjohnson123/companion/main/Scripts/install.sh | bash -s -- --update
+```
+
+After an install or update, macOS asks for Accessibility access again the first time the pet moves to the Dock, because each build is a fresh ad-hoc signature (see "Persistent Accessibility" below). Allow it, or the pet's speech bubbles point at the edge of the screen instead of at the Dock icon.
+
+### Downloading it by hand
+
+The app is not notarised by Apple, so a copy downloaded in a browser is refused the first time you open it. The Terminal line above avoids that; if you would rather not use it:
+
+1. Download `Companion.zip` from the [latest release](https://github.com/alexjohnson123/companion/releases/latest), unzip it, and drag `Companion.app` into Applications.
+2. Open it. macOS says it cannot verify the app. Dismiss that.
+3. Open System Settings → Privacy & Security, scroll down to Security, and click **Open Anyway**. You only do this once.
+4. Click the dog in your menu bar → **Preferences… → Set up agent hooks**, then restart Claude Code.
+
+### Building it yourself
+
+With Xcode from the App Store (open it once after installing so it can finish setting up):
 
 ```sh
 git clone https://github.com/alexjohnson123/companion.git
@@ -29,24 +56,9 @@ cd companion
 Scripts/install.sh
 ```
 
-That builds the app from your clone, puts it in Applications, connects it to Claude Code (and Codex, if you have it), and starts it. The dog appears in your menu bar. **Restart any Claude Code sessions you have open** so they start reporting to it.
+That builds the app from your clone and installs it the same way. To update, `git pull` and run the installer again; it rebuilds and replaces the installed app.
 
-To update later, pull and run the installer again. It rebuilds and replaces the installed app:
-
-```sh
-git pull
-Scripts/install.sh
-```
-
-After an install or update, macOS asks for Accessibility access again the first time the pet moves to the Dock, because each build is a fresh ad-hoc signature (see "Persistent Accessibility" below). Allow it, or the pet's speech bubbles point at the edge of the screen instead of at the Dock icon.
-
-If `git clone` asks for a password, sign in with the GitHub CLI first (`brew install gh`, then `gh auth login`), or clone over SSH with `git@github.com:alexjohnson123/companion.git`.
-
-If the build fails, the installer shows the end of the log and saves the full log in `build/install/`. On a fresh Xcode the usual fix is `sudo xcodebuild -license accept` or `sudo xcodebuild -runFirstLaunch`.
-
-### Without Xcode
-
-When the owner has published a release, `Scripts/install.sh --download` installs the prebuilt app instead of building it, and `Scripts/install.sh --update` replaces it with a newer release later. It needs the GitHub CLI signed in to an account that can see the repository. The maintainer publishes one with `Scripts/release.sh --publish`.
+If the build fails, the installer shows the end of the log and saves the full log in `build/install/`. On a fresh Xcode the usual fix is `sudo xcodebuild -license accept` or `sudo xcodebuild -runFirstLaunch`. From a clone, `Scripts/install.sh --download` skips the build and installs the latest release instead.
 
 ## Building for development
 

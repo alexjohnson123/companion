@@ -1,16 +1,18 @@
 #!/bin/bash
 # Installs Companion: the app itself, plus the agent hooks that feed it.
 #
+#   curl -fsSL https://raw.githubusercontent.com/alexjohnson123/companion/main/Scripts/install.sh | bash
+#
 #   Scripts/install.sh                 # app + hooks (builds it, from a clone with Xcode)
 #   Scripts/install.sh --download      # use the latest GitHub release instead of building
 #   Scripts/install.sh --update        # replace the installed app with the latest release
 #   Scripts/install.sh --hooks-only    # skip the app, just wire up the agents
 #
-# From a clone on a Mac with Xcode, it builds the app from that clone and
-# installs it, replacing any copy already there, so pulling and re-running is
-# how you update. Without Xcode it downloads the prebuilt app from the latest
-# GitHub release instead, which needs gh signed in to an account that can see
-# the repository. It also runs from the copy inside the app bundle:
+# Piped from curl it downloads the prebuilt app from the latest GitHub release,
+# which needs nothing but a Mac: no Xcode, no account. From a clone on a Mac
+# with Xcode, it builds the app from that clone instead and installs it,
+# replacing any copy already there, so pulling and re-running is how you
+# update. It also runs from the copy inside the app bundle:
 #
 #   /Applications/Companion.app/Contents/Resources/AgentPlugin/install.sh
 #
@@ -36,7 +38,7 @@ for arg in "$@"; do
         # pull and re-run, which rebuilds and replaces anyway.
         --update) UPDATE_APP=1; FORCE_DOWNLOAD=1 ;;
         --download) FORCE_DOWNLOAD=1 ;;
-        -h|--help) sed -n '2,18p' "${BASH_SOURCE[0]}" | cut -c3-; exit 0 ;;
+        -h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}" | cut -c3-; exit 0 ;;
         *) echo "Unknown option: $arg (try --help)"; exit 1 ;;
     esac
 done
@@ -137,21 +139,29 @@ build_app() {
     NEW_APP="$out/Products/$APP_NAME"
 }
 
-# Needs gh signed in to an account that can see the repository; while the
-# repository is private, that means one its owner has invited.
+# curl, not a browser: a browser marks what it downloads as quarantined, and a
+# quarantined app that is signed ad-hoc rather than notarised is the one macOS
+# refuses to open. curl sets no such mark, so the app just opens.
+#
+# COMPANION_RELEASE_URL names the archive outright, for a mirror. gh is the
+# fallback for a fork that is still private, where only a signed-in account
+# can see the release.
 download_app() {
+    local url="${COMPANION_RELEASE_URL:-https://$HOST/$REPO/releases/latest/download/Companion.zip}"
     note "Downloading the latest release…"
+    if curl -fsSL --retry 2 -o "$WORK/Companion.zip" "$url" 2>/dev/null \
+        && [ -s "$WORK/Companion.zip" ]; then
+        return 0
+    fi
     if command -v gh >/dev/null 2>&1 \
         && GH_HOST="$HOST" gh release download --repo "$REPO" \
             --pattern 'Companion.zip' --dir "$WORK" --clobber >/dev/null 2>&1; then
         return 0
     fi
-    fail "Could not download Companion.zip from $REPO.
-    If you have Xcode, run this from a clone to build it instead. Otherwise
-    check you can see https://$HOST/$REPO (gh auth login, and accept the
-    invite if the repository is private), download the app from its
-    Releases page, drag it into Applications, and run this again with
-    --hooks-only. Or open the app and use Preferences… → Set up agent hooks."
+    fail "Could not download Companion.zip from $url.
+    Check your connection and that https://$HOST/$REPO/releases has a release.
+    If you have Xcode, you can build it instead: clone the repository and run
+    Scripts/install.sh from the clone."
 }
 
 install_app() {
@@ -191,10 +201,18 @@ install_app() {
 
 # -------------------------------------------------------------- the hooks
 
-# The hook script lives in Scripts/ in a checkout and beside this script in the
-# app bundle. Echoes whichever is there.
+# The hook script lives in Scripts/ in a checkout, beside this script in the
+# app bundle, and inside the app this run just installed. Echoes whichever is
+# there, so the script and the app always come from the same version.
 local_hook_script() {
-    for candidate in "$CHECKOUT/Scripts/rogue-event.sh" "$CHECKOUT/rogue-event.sh"; do
+    local candidates=()
+    if [ -n "$CHECKOUT" ]; then
+        candidates+=("$CHECKOUT/Scripts/rogue-event.sh" "$CHECKOUT/rogue-event.sh")
+    fi
+    if [ -n "$APP_PATH" ]; then
+        candidates+=("$APP_PATH/Contents/Resources/AgentPlugin/rogue-event.sh")
+    fi
+    for candidate in ${candidates[@]+"${candidates[@]}"}; do
         if [ -f "$candidate" ]; then
             echo "$candidate"
             return 0
@@ -205,22 +223,25 @@ local_hook_script() {
 
 install_hook_script() {
     mkdir -p "$SUPPORT/sessions"
-    if [ -n "$CHECKOUT" ] && source_script="$(local_hook_script)"; then
+    if source_script="$(local_hook_script)"; then
         install -m 755 "$source_script" "$SUPPORT/rogue-event.sh"
-    else
-        # An internal repository serves no raw files anonymously, so gh is the
-        # only way to read one without a checkout.
-        if command -v gh >/dev/null 2>&1 && GH_HOST="$HOST" gh api \
+    elif curl -fsSL --retry 2 -o "$WORK/rogue-event.sh" \
+            "https://raw.githubusercontent.com/$REPO/$BRANCH/Scripts/rogue-event.sh" 2>/dev/null \
+        && [ -s "$WORK/rogue-event.sh" ]
+    then
+        install -m 755 "$WORK/rogue-event.sh" "$SUPPORT/rogue-event.sh"
+    elif command -v gh >/dev/null 2>&1 && GH_HOST="$HOST" gh api \
             "repos/$REPO/contents/Scripts/rogue-event.sh?ref=$BRANCH" \
             -H "Accept: application/vnd.github.raw" > "$WORK/rogue-event.sh" 2>/dev/null \
-            && [ -s "$WORK/rogue-event.sh" ]
-        then
-            install -m 755 "$WORK/rogue-event.sh" "$SUPPORT/rogue-event.sh"
-        else
-            fail "Could not fetch the hook script from $REPO.
+        && [ -s "$WORK/rogue-event.sh" ]
+    then
+        # A private fork serves no raw files anonymously, so gh is the only
+        # way to read one without a checkout.
+        install -m 755 "$WORK/rogue-event.sh" "$SUPPORT/rogue-event.sh"
+    else
+        fail "Could not fetch the hook script from $REPO.
     Run this script from a checkout, or from inside the app bundle at
     /Applications/Companion.app/Contents/Resources/AgentPlugin/install.sh"
-        fi
     fi
     note "Installed $SUPPORT/rogue-event.sh"
 
